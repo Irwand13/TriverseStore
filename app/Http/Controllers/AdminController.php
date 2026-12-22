@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AppNotification;
 use App\Models\Product;
 use App\Models\TopUpOrder;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -19,12 +20,15 @@ class AdminController extends Controller
             'produk_tersedia' => Product::where('status', 'Tersedia')->count(),
             'pengguna' => User::count(),
             'topup_menunggu' => TopUpOrder::where('status', 'Menunggu')->count(),
+            'escrow_aktif' => Transaction::whereNotIn('status', ['Selesai', 'Refund', 'Batal'])->count(),
+            'dana_ditahan' => Transaction::whereIn('status', ['Dana Ditahan Admin', 'Akun Diserahkan', 'Sengketa'])->sum('harga'),
         ];
         $products = Product::with('user')->latest()->paginate(20, ['*'], 'produk');
         $users = User::withCount('products')->latest()->paginate(20, ['*'], 'pengguna');
         $topups = TopUpOrder::with('user')->latest()->paginate(20, ['*'], 'topup');
+        $transactions = Transaction::with(['product', 'buyer', 'seller'])->latest()->paginate(20, ['*'], 'transaksi');
 
-        return view('admin.dashboard', compact('stats', 'products', 'users', 'topups'));
+        return view('admin.dashboard', compact('stats', 'products', 'users', 'topups', 'transactions'));
     }
 
     public function productStatus(Request $request, int $id)
