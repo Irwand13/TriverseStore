@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AppNotification;
+use App\Models\Conversation;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class ChatController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $conversations = Conversation::with(['product', 'buyer', 'seller', 'latestMessage'])
+            ->where('buyer_id', $user->id)
+            ->orWhere('seller_id', $user->id)
+            ->latest('updated_at')
+            ->get();
+
+        return view('chat.index', compact('conversations'));
+    }
+
+    // Mulai (atau lanjutkan) chat dengan penjual sebuah listing.
+    public function start(Request $request, int $productId)
+    {
+        $product = Product::findOrFail($productId);
+        $user = $request->user();
+
+        if (! $product->user_id || $product->user_id === $user->id) {
+            return back()->with('sukses', 'Ini listing kamu sendiri, tidak perlu chat.');
+        }
+
+        $conversation = Conversation::firstOrCreate([
+            'product_id' => $product->id,
+            'buyer_id' => $user->id,
+            'seller_id' => $product->user_id,
+        ]);
+
+        return redirect()->route('chat.show', $conversation->id);
+    }
+
+    public function show(Request $request, int $id)
+    {
+        $conversation = $this->milikUser($request, $id);
+        $conversation->messages()
+            ->where('sender_id', '!=', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        $conversation->load(['product', 'buyer', 'seller', 'messages.sender']);
+
+        return view('chat.show', compact('conversation'));
+    }
+
+    public function store(Request $request, int $id)
+    {
+        $conversation = $this->milikUser($request, $id);
+        $data = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $user = $request->user();
+        $conversation->messages()->create([
+            'sender_id' => $user->id,
+            'body' => $data['body'],
+        ]);
+        $conversation->touch();
+
+        $lawan = $conversation->otherParty($user->id);
+        if ($lawan) {
+            AppNotification::kirim(
+                $lawan->id,
+                'chat',
+                'Pesan baru dari ' . $user->name,
+                mb_strimwidth($data['body'], 0, 90, '...'),
+                route('chat.show', $conversation->id)
+            );
+        }
+
+        return redirect()->route('chat.show', $conversation->id);
+    }
+
+    private function milikUser(Request $request, int $id): Conversation
+    {
+        $userId = $request->user()->id;
+
+        return Conversation::where('id', $id)
+            ->where(fn ($q) => $q->where('buyer_id', $userId)->orWhere('seller_id', $userId))
+            ->firstOrFail();
+    }
+}
