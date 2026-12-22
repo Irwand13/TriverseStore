@@ -26,6 +26,7 @@ class ChatController extends Controller
     {
         $product = Product::findOrFail($productId);
         $user = $request->user();
+        abort_if($user->is_admin, 403, 'Admin hanya mengelola dan menjadi escrow, tidak ikut jual beli.');
 
         if (! $product->user_id || $product->user_id === $user->id) {
             return back()->with('sukses', 'Ini listing kamu sendiri, tidak perlu chat.');
