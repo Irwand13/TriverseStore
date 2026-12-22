@@ -24,30 +24,49 @@
                 <a href="{{ route('tentang') }}" class="{{ request()->routeIs('tentang') ? 'active' : '' }}">Tentang</a>
             </nav>
             <div class="header-actions">
-                @auth
-                    <a class="btn btn-secondary btn-sm" href="{{ route('transactions.index') }}">Transaksi</a>
-                    <a class="btn btn-secondary btn-sm" href="{{ route('chat.index') }}">Chat</a>
-                    @php $belumDibaca = auth()->user()->unreadNotificationsCount(); @endphp
-                    <a class="btn btn-secondary btn-sm" href="{{ route('notifications.index') }}">Notifikasi
-                        @if ($belumDibaca > 0)
-                            <span class="notif-badge">{{ $belumDibaca }}</span>
-                        @endif
-                    </a>
-                    @if (auth()->user()->is_admin)
-                        <a class="btn btn-secondary btn-sm" href="{{ route('admin.dashboard') }}">Admin</a>
-                    @endif
-                    <a class="btn btn-secondary btn-sm" href="{{ route('akun') }}">{{ auth()->user()->name }}</a>
-                    <form method="POST" action="{{ route('logout') }}" class="inline-form">
-                        @csrf
-                        <button class="btn btn-secondary btn-sm" type="submit">Keluar</button>
-                    </form>
-                @else
-                    <a class="btn btn-secondary btn-sm" href="{{ route('login') }}">Masuk</a>
-                    <a class="btn btn-secondary btn-sm" href="{{ route('register') }}">Daftar</a>
-                @endauth
                 @unless (auth()->check() && auth()->user()->is_admin)
                     <a class="btn btn-primary btn-sm" href="{{ route('products.create') }}">Jual Akun</a>
                 @endunless
+
+                <div class="hamburger-wrap">
+                    <button class="hamburger-btn" type="button" id="hamburger-btn"
+                            aria-label="Buka menu" aria-expanded="false" aria-controls="hamburger-menu">
+                        <span></span><span></span><span></span>
+                        @auth
+                            @php $belumDibaca = auth()->user()->unreadNotificationsCount(); @endphp
+                            @if ($belumDibaca > 0)
+                                <span class="notif-badge hamburger-badge">{{ $belumDibaca }}</span>
+                            @endif
+                        @endauth
+                    </button>
+
+                    <nav class="hamburger-menu" id="hamburger-menu" aria-label="Menu akun" hidden>
+                        @auth
+                            <div class="hamburger-user">
+                                <strong>{{ auth()->user()->name }}</strong>
+                                <span>{{ auth()->user()->is_admin ? 'Admin · Escrow' : auth()->user()->email }}</span>
+                            </div>
+                            <a href="{{ route('transactions.index') }}">Transaksi</a>
+                            <a href="{{ route('chat.index') }}">Chat</a>
+                            <a href="{{ route('notifications.index') }}">Notifikasi
+                                @if ($belumDibaca > 0)
+                                    <span class="notif-badge">{{ $belumDibaca }}</span>
+                                @endif
+                            </a>
+                            @if (auth()->user()->is_admin)
+                                <a href="{{ route('admin.dashboard') }}">Panel Admin</a>
+                            @endif
+                            <a href="{{ route('akun') }}">Akun Saya</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit">Keluar</button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}">Masuk</a>
+                            <a href="{{ route('register') }}">Daftar</a>
+                        @endauth
+                    </nav>
+                </div>
             </div>
         </div>
     </header>
@@ -127,5 +146,34 @@
         </div>
     </footer>
 
+    <script>
+        (function () {
+            var btn = document.getElementById('hamburger-btn');
+            var menu = document.getElementById('hamburger-menu');
+            if (!btn || !menu) return;
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var open = menu.hidden;
+                menu.hidden = !open;
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.classList.toggle('open', open);
+            });
+            document.addEventListener('click', function (e) {
+                if (!menu.hidden && !menu.contains(e.target)) {
+                    menu.hidden = true;
+                    btn.setAttribute('aria-expanded', 'false');
+                    btn.classList.remove('open');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !menu.hidden) {
+                    menu.hidden = true;
+                    btn.setAttribute('aria-expanded', 'false');
+                    btn.classList.remove('open');
+                    btn.focus();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
