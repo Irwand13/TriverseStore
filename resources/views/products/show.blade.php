@@ -85,6 +85,16 @@
                     @else
                         <a class="btn btn-primary btn-block" href="{{ route('products.index') }}#rekber">Beli via Rekber</a>
                     @endif
+                    @auth
+                        @if ($product->user_id && $product->user_id !== auth()->id())
+                            <form method="POST" action="{{ route('chat.start', $product->id) }}">
+                                @csrf
+                                <button class="btn btn-secondary btn-block" type="submit">Chat Penjual</button>
+                            </form>
+                        @endif
+                    @else
+                        <a class="btn btn-secondary btn-block" href="{{ route('login') }}">Masuk untuk Chat Penjual</a>
+                    @endauth
                     <p class="buy-note">Dana ditahan TriverseStore sampai kamu mengonfirmasi akun diterima.</p>
                 </div>
 
