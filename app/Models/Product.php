@@ -30,7 +30,9 @@ class Product extends Model
         'diskon' => 'integer',
     ];
 
-    // URL publik gambar: upload user tinggal di uploads/products,
+    // URL publik gambar: upload user sejak week 12 tinggal di
+    // disk public (products/...), tampil lewat storage/...;
+    // upload lama di uploads/... tetap dibuka apa adanya,
     // sepuluh key art seeder tetap di assets/img.
     // Produk dari API boleh tidak punya gambar (null) — kembalikan
     // null supaya Blade bisa menyembunyikan tag <img>-nya
@@ -39,6 +41,10 @@ class Product extends Model
     {
         if (empty($this->gambar)) {
             return null;
+        }
+
+        if (str_starts_with($this->gambar, 'products/')) {
+            return asset('storage/' . $this->gambar);
         }
 
         if (str_starts_with($this->gambar, 'uploads/')) {

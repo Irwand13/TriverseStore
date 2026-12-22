@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 // Controller tetap menjadi perantara seperti di Week 7: menerima
 // request, meminta data ke Model, lalu meneruskan ke View.
@@ -137,11 +137,9 @@ class ProductController extends Controller
             'harga' => $data['harga'],
             'diskon' => 0,
             'status' => 'Tersedia',
-            // Kolom gambar NOT NULL di skema week9, jadi produk API
-            // tanpa gambar disimpan sebagai string kosong — artinya
-            // "tanpa gambar". getGambarUrl() dan Blade sudah
-            // menanganinya (tidak ada <img> yang dirender).
-            'gambar' => $request->hasFile('gambar') ? $this->simpanGambar($request) : '',
+            // Kolom gambar nullable sejak week 12, jadi produk API
+            // tanpa gambar disimpan sebagai null.
+            'gambar' => $request->hasFile('gambar') ? $this->simpanGambar($request) : null,
             'deskripsi_singkat' => $data['deskripsi_singkat'],
             'deskripsi' => $data['deskripsi_singkat'],
             'platform' => 'Semua Platform',
@@ -308,38 +306,35 @@ class ProductController extends Controller
         ];
     }
 
-    // Simpan upload ke public/uploads/products supaya langsung
-    // bisa dibuka lewat URL tanpa storage:link. Nama file unik
-    // dari waktu + slug judul; yang disimpan di database hanya
-    // path relatifnya.
+    // Simpan upload ke disk public (storage/app/public/products)
+    // sesuai materi week 12; yang disimpan di database hanya
+    // path relatifnya, mis. products/abc123.jpg. File tampil
+    // lewat asset('storage/...') sesudah php artisan storage:link.
     private function simpanGambar(Request $request): string
     {
-        $file = $request->file('gambar');
-        $nama = time() . '-' . Str::slug($request->input('judul')) . '.' . $file->getClientOriginalExtension();
-        $tujuan = public_path('uploads/products');
-
-        if (! is_dir($tujuan)) {
-            mkdir($tujuan, 0755, true);
-        }
-
-        $file->move($tujuan, $nama);
-
-        return 'uploads/products/' . $nama;
+        return $request->file('gambar')->store('products', 'public');
     }
 
     // Hapus file upload lama saat diganti atau saat produk dihapus.
-    // Key art kanonis seeder (assets/img) bukan milik user, jadi
-    // tidak pernah dihapus dari sini.
+    // Path lama uploads/products/... (sebelum week 12) tetap
+    // dibersihkan dari public/. Key art kanonis seeder
+    // (assets/img) bukan milik user, jadi tidak pernah dihapus.
     private function hapusGambarUpload(?string $gambar): void
     {
-        if ($gambar === null || ! str_starts_with($gambar, 'uploads/products/')) {
+        if ($gambar === null || $gambar === '') {
             return;
         }
 
-        $path = public_path($gambar);
+        if (str_starts_with($gambar, 'products/')) {
+            Storage::disk('public')->delete($gambar);
+            return;
+        }
 
-        if (is_file($path)) {
-            unlink($path);
+        if (str_starts_with($gambar, 'uploads/products/')) {
+            $path = public_path($gambar);
+            if (is_file($path)) {
+                unlink($path);
+            }
         }
     }
 

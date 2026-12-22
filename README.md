@@ -98,8 +98,12 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan storage:link
 php artisan serve
 ```
+
+`storage:link` wajib sekali jalan supaya gambar upload di disk
+public (week 12) bisa dibuka lewat URL `storage/...`.
 
 Lalu buka `http://127.0.0.1:8000`.
 Rute: katalog = `/`, market = `/market`, tentang = `/tentang`,
