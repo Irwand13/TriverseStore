@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ProductController;
@@ -43,3 +46,22 @@ Route::get('/products/{id}', [ProductController::class, 'show'])->name('products
 Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit')->middleware('auth');
 Route::put('/products/{id}', [ProductController::class, 'update'])->name('products.update')->middleware('auth');
 Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('products.destroy')->middleware('auth');
+
+
+// Chat pembeli-penjual, notifikasi, dan panel admin.
+Route::middleware('auth')->group(function () {
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/chat/mulai/{productId}', [ChatController::class, 'start'])->name('chat.start');
+    Route::get('/chat/{id}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{id}', [ChatController::class, 'store'])->name('chat.store');
+
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::get('/notifikasi/{id}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::put('/admin/produk/{id}/status', [AdminController::class, 'productStatus'])->name('admin.products.status');
+    Route::delete('/admin/produk/{id}', [AdminController::class, 'productDestroy'])->name('admin.products.destroy');
+    Route::put('/admin/topup/{id}/status', [AdminController::class, 'topupStatus'])->name('admin.topup.status');
+    Route::put('/admin/pengguna/{id}/admin', [AdminController::class, 'userToggleAdmin'])->name('admin.users.toggleAdmin');
+});
