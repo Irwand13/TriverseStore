@@ -20,6 +20,7 @@ class TopUpController extends Controller
 
     public function store(Request $request)
     {
+        abort_if($request->user()?->is_admin, 403, 'Admin hanya mengelola dan menjadi escrow, tidak ikut jual beli.');
         $data = $request->validate([
             'game' => 'required|in:' . implode(',', array_keys($this->gameList())),
             'nominal' => 'required|integer|in:' . implode(',', array_keys($this->nominalList())),
