@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 // Controller tetap menjadi perantara seperti di Week 7: menerima
 // request, meminta data ke Model, lalu meneruskan ke View.
@@ -114,9 +114,9 @@ class ProductController extends Controller
     // supaya listing langsung tampil di katalog. Gambar wajib
     // di-upload user — tidak ada lagi gambar default.
     //
-    // Lewat API (JSON, tanpa login): gambar boleh kosong dan
-    // penjual diisi 'TriverseStore' dengan user_id null, supaya
-    // demo Postman seperti di PPT bisa jalan tanpa auth.
+    // Lewat API (JSON): gambar boleh kosong dan penjual diisi
+    // dari user pemilik JWT (Sprint 09); kalau user tidak
+    // login, penjual diisi 'TriverseStore' dengan user_id null.
     public function store(Request $request)
     {
         $isApi = $this->isApi($request);
@@ -137,11 +137,9 @@ class ProductController extends Controller
             'harga' => $data['harga'],
             'diskon' => 0,
             'status' => 'Tersedia',
-            // Kolom gambar NOT NULL di skema week9, jadi produk API
-            // tanpa gambar disimpan sebagai string kosong — artinya
-            // "tanpa gambar". getGambarUrl() dan Blade sudah
-            // menanganinya (tidak ada <img> yang dirender).
-            'gambar' => $request->hasFile('gambar') ? $this->simpanGambar($request) : '',
+            // Kolom gambar nullable sejak week 12, jadi produk API
+            // tanpa gambar disimpan sebagai null.
+            'gambar' => $request->hasFile('gambar') ? $this->simpanGambar($request) : null,
             'deskripsi_singkat' => $data['deskripsi_singkat'],
             'deskripsi' => $data['deskripsi_singkat'],
             'platform' => 'Semua Platform',
@@ -176,16 +174,15 @@ class ProductController extends Controller
     // berubah; penjual dan data lain tetap seperti semula.
     // Gambar lama tetap dipakai bila tidak ada upload baru.
     //
-    // Lewat API: cek pemilik dilewati karena demo API tanpa
-    // login (lihat catatan di pastikanPemilik).
+    // Sprint 09: cek pemilik berlaku juga untuk API — user
+    // diketahui dari JWT, jadi hanya pemilik listing yang
+    // boleh mengubahnya (sama seperti rute web).
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
         $isApi = $this->isApi($request);
 
-        if (! $isApi) {
-            $this->pastikanPemilik($product);
-        }
+        $this->pastikanPemilik($product);
 
         $data = $request->validate($this->rules(false), $this->messages());
 
@@ -220,16 +217,14 @@ class ProductController extends Controller
     // tidak bisa dihapus.
     //
     // Lewat API: kembalikan JSON {"message": "Produk berhasil
-    // dihapus."} seperti demo PPT; cek pemilik dilewati
-    // karena demo API tanpa login.
+    // dihapus."} seperti demo PPT. Sprint 09: cek pemilik
+    // berlaku juga untuk API (user diketahui dari JWT).
     public function destroy(Request $request, $id)
     {
         $product = Product::findOrFail($id);
         $isApi = $this->isApi($request);
 
-        if (! $isApi) {
-            $this->pastikanPemilik($product);
-        }
+        $this->pastikanPemilik($product);
 
         $this->hapusGambarUpload($product->gambar);
 
@@ -254,11 +249,9 @@ class ProductController extends Controller
     // Listing seeder tidak punya pemilik, jadi boleh diurus
     // user login mana pun; listing ber-pemilik hanya oleh pemiliknya.
     //
-    // Catatan Sprint 08: cek ini hanya berlaku untuk web. API
-    // demo di PPT tidak memakai login sama sekali, jadi tanpa
-    // user yang bisa dicocokkan, update/hapus lewat API
-    // diizinkan untuk semua produk. Di aplikasi sungguhan,
-    // API seperti ini wajib dilindungi token (mis. Sanctum).
+    // Catatan Sprint 09: sejak API dilindungi JWT, cek ini
+    // berlaku untuk web dan API — user API diketahui dari
+    // token, jadi pemiliknya bisa dicocokkan seperti di web.
     private function pastikanPemilik(Product $product): void
     {
         if ($product->user_id !== null && $product->user_id !== auth()->id()) {
@@ -313,38 +306,35 @@ class ProductController extends Controller
         ];
     }
 
-    // Simpan upload ke public/uploads/products supaya langsung
-    // bisa dibuka lewat URL tanpa storage:link. Nama file unik
-    // dari waktu + slug judul; yang disimpan di database hanya
-    // path relatifnya.
+    // Simpan upload ke disk public (storage/app/public/products)
+    // sesuai materi week 12; yang disimpan di database hanya
+    // path relatifnya, mis. products/abc123.jpg. File tampil
+    // lewat asset('storage/...') sesudah php artisan storage:link.
     private function simpanGambar(Request $request): string
     {
-        $file = $request->file('gambar');
-        $nama = time() . '-' . Str::slug($request->input('judul')) . '.' . $file->getClientOriginalExtension();
-        $tujuan = public_path('uploads/products');
-
-        if (! is_dir($tujuan)) {
-            mkdir($tujuan, 0755, true);
-        }
-
-        $file->move($tujuan, $nama);
-
-        return 'uploads/products/' . $nama;
+        return $request->file('gambar')->store('products', 'public');
     }
 
     // Hapus file upload lama saat diganti atau saat produk dihapus.
-    // Key art kanonis seeder (assets/img) bukan milik user, jadi
-    // tidak pernah dihapus dari sini.
+    // Path lama uploads/products/... (sebelum week 12) tetap
+    // dibersihkan dari public/. Key art kanonis seeder
+    // (assets/img) bukan milik user, jadi tidak pernah dihapus.
     private function hapusGambarUpload(?string $gambar): void
     {
-        if ($gambar === null || ! str_starts_with($gambar, 'uploads/products/')) {
+        if ($gambar === null || $gambar === '') {
             return;
         }
 
-        $path = public_path($gambar);
+        if (str_starts_with($gambar, 'products/')) {
+            Storage::disk('public')->delete($gambar);
+            return;
+        }
 
-        if (is_file($path)) {
-            unlink($path);
+        if (str_starts_with($gambar, 'uploads/products/')) {
+            $path = public_path($gambar);
+            if (is_file($path)) {
+                unlink($path);
+            }
         }
     }
 
