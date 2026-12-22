@@ -25,6 +25,7 @@
             </nav>
             <div class="header-actions">
                 @auth
+                    <a class="btn btn-secondary btn-sm" href="{{ route('transactions.index') }}">Transaksi</a>
                     <a class="btn btn-secondary btn-sm" href="{{ route('chat.index') }}">Chat</a>
                     @php $belumDibaca = auth()->user()->unreadNotificationsCount(); @endphp
                     <a class="btn btn-secondary btn-sm" href="{{ route('notifications.index') }}">Notifikasi
@@ -44,7 +45,9 @@
                     <a class="btn btn-secondary btn-sm" href="{{ route('login') }}">Masuk</a>
                     <a class="btn btn-secondary btn-sm" href="{{ route('register') }}">Daftar</a>
                 @endauth
-                <a class="btn btn-primary btn-sm" href="{{ route('products.create') }}">Jual Akun</a>
+                @unless (auth()->check() && auth()->user()->is_admin)
+                    <a class="btn btn-primary btn-sm" href="{{ route('products.create') }}">Jual Akun</a>
+                @endunless
             </div>
         </div>
     </header>
