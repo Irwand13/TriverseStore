@@ -16,7 +16,6 @@
             <div class="form-card">
                 <p class="form-step">Langkah 1 dari 3 — Pilih game</p>
                 <h2>Isi detail top up</h2>
-                <p>Mode demo: tidak ada pembayaran sungguhan dan tidak ada payment gateway. Order hanya dicatat sebagai contoh alur.</p>
                 <form method="POST" action="{{ route('topup.store') }}">
                     @csrf
                     <div class="form-group">
@@ -29,13 +28,22 @@
                         @error('game')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                     <div class="form-group">
-                        <label for="nominal">Nominal</label>
-                        <select id="nominal" name="nominal" required>
-                            @foreach ($nominals as $nilai => $label)
-                                <option value="{{ $nilai }}" @selected(old('nominal') == $nilai)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        @error('nominal')<p class="form-error">{{ $message }}</p>@enderror
+                        <label>Pilih Nominal</label>
+                        @foreach ($pakets as $game => $daftar)
+                            <div class="paket-grid" data-game="{{ $game }}" @if (! $loop->first) hidden @endif>
+                                @foreach ($daftar as $paket)
+                                    <label class="paket-card">
+                                        <input type="radio" name="paket" value="{{ $paket['label'] }}"
+                                               @checked($loop->parent->first && $loop->first)>
+                                        <span class="paket-jumlah">{{ number_format($paket['jumlah'], 0, ',', '.') }}</span>
+                                        <span class="paket-satuan">{{ $games[$game] }}</span>
+                                        <span class="paket-harga">Rp {{ number_format($paket['harga'], 0, ',', '.') }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endforeach
+                        <p class="form-hint">Harga mengikuti kisaran pasar dan dapat berubah sewaktu-waktu.</p>
+                        @error('paket')<p class="form-error">{{ $message }}</p>@enderror
                     </div>
                     <div class="form-group">
                         <label for="game_user_id">ID Akun Game</label>
@@ -61,4 +69,22 @@
             </aside>
         </div>
     </div>
+    <script>
+        (function () {
+            var select = document.getElementById('game');
+            var grids = document.querySelectorAll('.paket-grid');
+            function tampil() {
+                grids.forEach(function (grid) {
+                    var aktif = grid.dataset.game === select.value;
+                    grid.hidden = !aktif;
+                    grid.querySelectorAll('input[type=radio]').forEach(function (radio, i) {
+                        radio.disabled = !aktif;
+                        if (aktif && i === 0 && !grid.querySelector('input:checked')) radio.checked = true;
+                    });
+                });
+            }
+            select.addEventListener('change', tampil);
+            tampil();
+        })();
+    </script>
 @endsection
