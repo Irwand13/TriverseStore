@@ -35,8 +35,7 @@
                                     <label class="paket-card">
                                         <input type="radio" name="paket" value="{{ $paket['label'] }}"
                                                @checked($loop->parent->first && $loop->first)>
-                                        <span class="paket-jumlah">{{ number_format($paket['jumlah'], 0, ',', '.') }}</span>
-                                        <span class="paket-satuan">{{ $games[$game] }}</span>
+                                        <span class="paket-nama">{{ strtoupper(str_replace(' ', '', $game)) }} - {{ number_format($paket['jumlah'], 0, ',', '.') }} {{ $games[$game] }}</span>
                                         <span class="paket-harga">Rp {{ number_format($paket['harga'], 0, ',', '.') }}</span>
                                     </label>
                                 @endforeach
