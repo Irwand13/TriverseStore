@@ -2423,3 +2423,20 @@ h1, h2, h3, .display {
 .escrow-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .escrow-putusan{display:flex;flex-wrap:wrap;gap:10px;width:100%}
 .escrow-putusan input{flex:1;min-width:220px;padding:11px 13px;border:1px solid var(--line-dark);border-radius:var(--radius);background:var(--white);font:inherit}
+
+
+/* Hamburger menu header */
+.hamburger-wrap{position:relative}
+.hamburger-btn{position:relative;display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:40px;padding:0 11px;background:var(--card);border:1px solid var(--line-dark);border-radius:var(--radius-sm);cursor:pointer}
+.hamburger-btn>span:not(.notif-badge){display:block;height:2px;background:var(--ink);border-radius:2px;transition:transform var(--dur-fast) var(--ease),opacity var(--dur-fast) var(--ease)}
+.hamburger-btn:hover{border-color:var(--clay)}
+.hamburger-btn.open>span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger-btn.open>span:nth-child(2){opacity:0}
+.hamburger-btn.open>span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.hamburger-badge{position:absolute;top:-7px;right:-7px}
+.hamburger-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:60;min-width:230px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-md)}
+.hamburger-menu[hidden]{display:none}
+.hamburger-user{display:grid;gap:2px;padding:10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.hamburger-user span{color:var(--ink-soft);font-size:var(--fs-sm)}
+.hamburger-menu a,.hamburger-menu form button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:var(--radius-sm);background:none;color:var(--ink);font:inherit;font-size:var(--fs-base);text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.hamburger-menu a:hover,.hamburger-menu form button:hover{background:var(--paper)}
