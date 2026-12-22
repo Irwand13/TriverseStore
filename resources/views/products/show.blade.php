@@ -82,11 +82,20 @@
                     </div>
                     @if ($product->isTerjual())
                         <button class="btn btn-secondary btn-block" disabled>Akun Sudah Terjual</button>
+                    @elseif (auth()->check() && auth()->user()->is_admin)
+                        <button class="btn btn-secondary btn-block" disabled>Admin: Escrow &amp; Pengelola</button>
+                    @elseif (auth()->check() && $product->user_id === auth()->id())
+                        <button class="btn btn-secondary btn-block" disabled>Ini Listing Kamu</button>
+                    @elseif (auth()->check())
+                        <form method="POST" action="{{ route('transactions.store', $product->id) }}">
+                            @csrf
+                            <button class="btn btn-primary btn-block" type="submit">Beli via Rekber</button>
+                        </form>
                     @else
-                        <a class="btn btn-primary btn-block" href="{{ route('products.index') }}#rekber">Beli via Rekber</a>
+                        <a class="btn btn-primary btn-block" href="{{ route('login') }}">Masuk untuk Beli via Rekber</a>
                     @endif
                     @auth
-                        @if ($product->user_id && $product->user_id !== auth()->id())
+                        @if ($product->user_id && $product->user_id !== auth()->id() && ! auth()->user()->is_admin)
                             <form method="POST" action="{{ route('chat.start', $product->id) }}">
                                 @csrf
                                 <button class="btn btn-secondary btn-block" type="submit">Chat Penjual</button>
