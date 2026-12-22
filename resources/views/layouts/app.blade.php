@@ -25,6 +25,16 @@
             </nav>
             <div class="header-actions">
                 @auth
+                    <a class="btn btn-secondary btn-sm" href="{{ route('chat.index') }}">Chat</a>
+                    @php $belumDibaca = auth()->user()->unreadNotificationsCount(); @endphp
+                    <a class="btn btn-secondary btn-sm" href="{{ route('notifications.index') }}">Notifikasi
+                        @if ($belumDibaca > 0)
+                            <span class="notif-badge">{{ $belumDibaca }}</span>
+                        @endif
+                    </a>
+                    @if (auth()->user()->is_admin)
+                        <a class="btn btn-secondary btn-sm" href="{{ route('admin.dashboard') }}">Admin</a>
+                    @endif
                     <a class="btn btn-secondary btn-sm" href="{{ route('akun') }}">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}" class="inline-form">
                         @csrf
