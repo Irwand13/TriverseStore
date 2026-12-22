@@ -2440,3 +2440,15 @@ h1, h2, h3, .display {
 .hamburger-user span{color:var(--ink-soft);font-size:var(--fs-sm)}
 .hamburger-menu a,.hamburger-menu form button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:var(--radius-sm);background:none;color:var(--ink);font:inherit;font-size:var(--fs-base);text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .hamburger-menu a:hover,.hamburger-menu form button:hover{background:var(--paper)}
+
+
+/* Kartu nominal top up */
+.paket-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.paket-grid[hidden]{display:none}
+.paket-card{display:grid;gap:2px;padding:14px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;text-align:center;transition:border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease)}
+.paket-card:hover{border-color:var(--line-dark)}
+.paket-card input{position:absolute;opacity:0;pointer-events:none}
+.paket-card:has(input:checked){border-color:var(--clay);background:var(--clay-soft);box-shadow:0 0 0 1px var(--clay)}
+.paket-jumlah{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;color:var(--ink)}
+.paket-satuan{color:var(--ink-soft);font-size:var(--fs-sm)}
+.paket-harga{margin-top:6px;color:var(--clay-dark);font-weight:700}
