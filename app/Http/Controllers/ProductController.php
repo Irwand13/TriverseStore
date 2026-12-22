@@ -114,9 +114,9 @@ class ProductController extends Controller
     // supaya listing langsung tampil di katalog. Gambar wajib
     // di-upload user — tidak ada lagi gambar default.
     //
-    // Lewat API (JSON, tanpa login): gambar boleh kosong dan
-    // penjual diisi 'TriverseStore' dengan user_id null, supaya
-    // demo Postman seperti di PPT bisa jalan tanpa auth.
+    // Lewat API (JSON): gambar boleh kosong dan penjual diisi
+    // dari user pemilik JWT (Sprint 09); kalau user tidak
+    // login, penjual diisi 'TriverseStore' dengan user_id null.
     public function store(Request $request)
     {
         $isApi = $this->isApi($request);
@@ -176,16 +176,15 @@ class ProductController extends Controller
     // berubah; penjual dan data lain tetap seperti semula.
     // Gambar lama tetap dipakai bila tidak ada upload baru.
     //
-    // Lewat API: cek pemilik dilewati karena demo API tanpa
-    // login (lihat catatan di pastikanPemilik).
+    // Sprint 09: cek pemilik berlaku juga untuk API — user
+    // diketahui dari JWT, jadi hanya pemilik listing yang
+    // boleh mengubahnya (sama seperti rute web).
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
         $isApi = $this->isApi($request);
 
-        if (! $isApi) {
-            $this->pastikanPemilik($product);
-        }
+        $this->pastikanPemilik($product);
 
         $data = $request->validate($this->rules(false), $this->messages());
 
@@ -220,16 +219,14 @@ class ProductController extends Controller
     // tidak bisa dihapus.
     //
     // Lewat API: kembalikan JSON {"message": "Produk berhasil
-    // dihapus."} seperti demo PPT; cek pemilik dilewati
-    // karena demo API tanpa login.
+    // dihapus."} seperti demo PPT. Sprint 09: cek pemilik
+    // berlaku juga untuk API (user diketahui dari JWT).
     public function destroy(Request $request, $id)
     {
         $product = Product::findOrFail($id);
         $isApi = $this->isApi($request);
 
-        if (! $isApi) {
-            $this->pastikanPemilik($product);
-        }
+        $this->pastikanPemilik($product);
 
         $this->hapusGambarUpload($product->gambar);
 
@@ -254,11 +251,9 @@ class ProductController extends Controller
     // Listing seeder tidak punya pemilik, jadi boleh diurus
     // user login mana pun; listing ber-pemilik hanya oleh pemiliknya.
     //
-    // Catatan Sprint 08: cek ini hanya berlaku untuk web. API
-    // demo di PPT tidak memakai login sama sekali, jadi tanpa
-    // user yang bisa dicocokkan, update/hapus lewat API
-    // diizinkan untuk semua produk. Di aplikasi sungguhan,
-    // API seperti ini wajib dilindungi token (mis. Sanctum).
+    // Catatan Sprint 09: sejak API dilindungi JWT, cek ini
+    // berlaku untuk web dan API — user API diketahui dari
+    // token, jadi pemiliknya bisa dicocokkan seperti di web.
     private function pastikanPemilik(Product $product): void
     {
         if ($product->user_id !== null && $product->user_id !== auth()->id()) {

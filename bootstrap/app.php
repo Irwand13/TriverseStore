@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Alias middleware JWT Sprint 09, dipakai di routes/api.php.
+        $middleware->alias([
+            'jwt.auth' => \App\Http\Middleware\JwtAuth::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

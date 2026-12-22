@@ -1,6 +1,6 @@
-# Week 10 — Sprint 08: Controller, Routing & Validation — REST API
+# Week 11 — Sprint 09: JWT Authentication — Build Secure API
 
-**Penanggung jawab:** Irwand · **Branch:** `week10` (lanjutan Sprint 07 di `week9`)
+**Penanggung jawab:** Irwand · **Branch:** `week11` (lanjutan Sprint 08 di `week10`)
 
 ## Tema Sprint
 
@@ -19,6 +19,11 @@ Hasil akhir di layar **identik** dengan Week 7 — yang berubah hanya
 sumber datanya. Week ini adalah lompatan yang dijanjikan README Week 7:
 dari MVC buatan sendiri ke framework MVC yang sesungguhnya.
 
+**Sprint 09 (Week 11) mengamankan REST API Sprint 08 dengan JWT
+Authentication** — login mengeluarkan token, dan kelima endpoint
+products hanya bisa diakses dengan token yang valid (lihat bagian
+"Sprint 09" di bawah).
+
 ## Pemetaan Sub-Tugas
 
 | Kode | Sub-Tugas | Penerapan di folder ini |
@@ -30,20 +35,31 @@ dari MVC buatan sendiri ke framework MVC yang sesungguhnya.
 ## Struktur Folder
 
 ```
-week9/
+week11/
 ├── app/
-│   ├── Http/Controllers/
-│   │   └── ProductController.php   # index, show, create, store, edit, update, destroy
-│   └── Models/
-│       └── Product.php             # Eloquent Model + $fillable + method harga/badge
-├── bootstrap/app.php               # Bootstrap aplikasi Laravel
-├── config/                         # Konfigurasi (app, database, view, session, ...)
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Api/
+│   │   │   │   └── AuthController.php  # POST /api/login (Sprint 09)
+│   │   │   └── ProductController.php   # index, show, create, store, edit, update, destroy
+│   │   └── Middleware/
+│   │       └── JwtAuth.php             # Cek JWT di header Bearer (Sprint 09)
+│   ├── Models/
+│   │   └── Product.php             # Eloquent Model + $fillable + method harga/badge
+│   └── Services/
+│       ├── JwtService.php          # Terbitkan + verifikasi token HS256 (Sprint 09)
+│       └── JwtException.php        # Token gagal diverifikasi (Sprint 09)
+├── bootstrap/app.php               # Bootstrap aplikasi Laravel + alias jwt.auth
+├── config/
+│   ├── jwt.php                     # Secret + masa berlaku token (Sprint 09)
+│   └── ...                         # Konfigurasi lain (app, database, view, session, ...)
 ├── database/
 │   ├── migrations/
 │   │   └── 2026_11_15_000000_create_products_table.php
 │   ├── seeders/
 │   │   ├── DatabaseSeeder.php
-│   │   └── ProductSeeder.php       # 10 produk kanonis DATASET.md
+│   │   ├── ProductSeeder.php       # 10 produk kanonis DATASET.md
+│   │   └── UserSeeder.php          # Akun demo login API (Sprint 09)
 │   └── database.sqlite             # Dibuat saat setup (lihat bawah)
 ├── public/
 │   ├── index.php                   # Front controller Laravel
@@ -60,7 +76,8 @@ week9/
 │       └── _card.blade.php         # Kartu produk (pengganti renderKartuProduk)
 ├── routes/
 │   ├── web.php                     # Rute CRUD produk
-│   └── api.php                     # REST API produk (Sprint 08)
+│   └── api.php                     # Login + REST API produk ber-JWT (Sprint 09)
+├── TriverseStore.postman_collection.json  # Koleksi uji Sprint 09 (Sprint 09)
 ├── .env.example                    # Contoh konfigurasi (SQLite sebagai default)
 ├── artisan                         # CLI Laravel
 ├── composer.json                   # Laravel 11 + dependensi
@@ -88,8 +105,8 @@ Lalu buka `http://127.0.0.1:8000`.
 Rute: katalog = `/`, market = `/market`, tentang = `/tentang`,
 top up = `/topup`, akun = `/akun`, detail = `/products/1`,
 tambah = `/products/create`, ubah = `/products/1/edit`.
-API (Sprint 08): `GET/POST /api/products`,
-`GET/PUT/DELETE /api/products/{id}`.
+API (Sprint 09, wajib JWT — lihat bawah): `POST /api/login`,
+`GET/POST /api/products`, `GET/PUT/DELETE /api/products/{id}`.
 PHP 8.2+, database default SQLite (tanpa MySQL).
 
 Catatan laptop (Irwand, 17 Nov 2026): `composer update` diblokir
@@ -98,6 +115,22 @@ PHP 8.2.34 Laragon: lock mengunci `laravel/pint` 1.32.3 yang butuh
 PHP 8.3, jadi instal pakai `composer install --no-dev` (pint hanya
 paket dev). Ekstensi `pdo_sqlite` harus aktif di php.ini Laragon
 (`C:\laragon\bin\php\php-8.2.34-nts-Win32-vs16-x64\php.ini`).
+
+Update dari Week 10 (branch baru `week11`):
+
+```powershell
+cd "D:\SEMESTER 5\WEB\Project\TriverseStore"
+git fetch origin
+git checkout week11
+php artisan migrate --seed
+php artisan serve
+```
+
+Tidak perlu `composer install` (tidak ada package baru). Perlu
+`migrate --seed` sekali: `UserSeeder` baru menambahkan akun demo
+login API (`user@example.com` / `password`) — database lama yang
+sudah di-migrate tetap jalan, tapi tanpa seeder ini login API
+tidak punya user untuk dites.
 
 ## Upgrade 17 Nov 2026 — Halaman Baru + Auth + Form Pendek
 
@@ -172,16 +205,21 @@ tanpa Sanctum, tanpa package baru.
 | DELETE | `/api/products/{id}` | 200 `{"message": "Produk berhasil dihapus."}` |
 | POST (data kosong) | `/api/products` | 422 `{"message": "...", "errors": {...}}` |
 
-**Tanpa login.** API demo PPT dites lewat Postman tanpa auth, jadi API
-tanpa login: produk yang dibuat lewat API disimpan dengan `user_id`
-null dan `seller_nama` "TriverseStore"; update/hapus lewat API tidak
-mengecek pemilik — komentar kode mencatat aplikasi sungguhan wajib
-pakai token (mis. Sanctum). **Gambar lewat API:** JSON body tanpa file
+**Tanpa login (Sprint 08 saja).** API demo PPT dites lewat Postman
+tanpa auth, jadi API tanpa login: produk yang dibuat lewat API disimpan
+dengan `user_id` null dan `seller_nama` "TriverseStore"; update/hapus
+lewat API tidak mengecek pemilik — komentar kode mencatat aplikasi
+sungguhan wajib pakai token. **Gambar lewat API:** JSON body tanpa file
 harus tetap jalan — produk API tanpa gambar disimpan sebagai string
 kosong `''` (tanpa migrasi, jadi tidak perlu `migrate`); `getGambarUrl()`
 kini null-safe dan keempat Blade yang memakai gambar di-guard, sehingga
 produk tanpa gambar tetap tampil di katalog/detail. Aturan web tidak
 berubah: gambar listing tetap wajib di-upload, tanpa gambar default.
+
+> **Sejak Sprint 09 bagian "tanpa login" ini BERUBAH:** semua endpoint
+> `/api/products` kini wajib JWT (lihat Sprint 09 di bawah). Produk
+> yang dibuat lewat API kini tercatat atas nama pemilik token, dan
+> update/hapus lewat API mengecek pemilik seperti di web.
 
 Mencoba API (server jalan di `http://127.0.0.1:8000`):
 
@@ -211,6 +249,130 @@ php artisan serve
 Tidak perlu `composer install` (tidak ada package baru) dan tidak perlu
 `migrate` (tidak ada perubahan skema database).
 
+## Sprint 09 — JWT Authentication (Week 11)
+
+Sprint 09 (Pertemuan 11, "JWT Authentication with Laravel") mengamankan
+REST API Sprint 08. PPT memakai contoh aplikasi "PresidentKu"
+(endpoint `/api/programs`); di TriverseStore tugas yang sama diterapkan
+ke endpoint `/api/products`. Target sprint (checklist PPT, slide 12):
+
+- User dapat login · JWT berhasil dibuat · JWT dikirim sebagai response
+- Token dapat digunakan · Middleware JWT berjalan · Protected route dibuat
+- Request tanpa token ditolak · Token invalid ditolak
+- Token valid dapat mengakses API · Commit & Push
+
+### Apa itu JWT (ringkasan PPT)
+
+**Authentication** = memastikan identitas pengguna sebelum ia mengakses
+resource ("Authentication = siapa kamu?"). **Session** menyimpan status
+login di server; **token** menyimpannya di client — Week 11 fokus ke
+token-based authentication. **JWT (JSON Web Token)** terdiri dari tiga
+bagian yang dipisah titik — `header.payload.signature`:
+
+- **Header:** `{"alg": "HS256", "typ": "JWT"}` — algoritma penanda tangan.
+- **Payload:** klaim, mis. `{"sub": 1, "email": "user@example.com",
+  "iat": ..., "exp": ...}` — `sub` = id user, `exp` = masa berlaku.
+- **Signature:** HMAC-SHA256 atas `header.payload` dengan secret
+  server — yang membuktikan token tidak diubah orang lain.
+
+Alur: client login → server verifikasi kredensial → server menerbitkan
+JWT → client menyimpan token → setiap request API membawa header
+`Authorization: Bearer <token>` → middleware memverifikasi token
+(valid → diteruskan ke Controller, invalid → ditolak 401).
+
+### Task 01 — Implement JWT Login
+
+`POST /api/login` menerima `{"email", "password"}`, memverifikasi user
+lewat `Auth::attempt`, lalu menerbitkan JWT:
+
+| Method | Endpoint | Respons |
+|--------|----------|---------|
+| POST | `/api/login` | 200 `{"access_token": "...", "token_type": "bearer", "user": {"id": 1, "name": "Demo User", "email": "user@example.com"}}` |
+| POST (kredensial salah) | `/api/login` | 401 `{"message": "Email atau password salah."}` |
+| POST (validasi gagal) | `/api/login` | 422 `{"message": "...", "errors": {...}}` |
+
+Akun demo untuk dites (diisi `UserSeeder`, kredensial contoh PPT):
+email `user@example.com`, password `password`. Token berlaku
+**60 menit** (`JWT_TTL` di `.env`, default 60); secret dari
+`JWT_SECRET` di `.env`, dan bila kosong dipakai `APP_KEY` supaya
+login langsung jalan tanpa langkah konfigurasi tambahan.
+
+### Task 02 — Protect Product API
+
+Kelima endpoint products kini berada di belakang middleware `jwt.auth`
+(`routes/api.php`): middleware membaca header `Authorization`,
+memverifikasi signature + masa berlaku token, lalu memuat user dari
+klaim `sub` sehingga `$request->user()` tersedia di Controller.
+
+| Method | Endpoint | Tanpa token | Token invalid | Token valid |
+|--------|----------|-------------|---------------|-------------|
+| GET | `/api/products` | 401 `{"message": "Unauthorized"}` | 401 `{"message": "Token invalid"}` | 200 `{"data": [...]}` |
+| POST | `/api/products` | 401 | 401 | 201 `{"message": "Berhasil", "data": {...}}` |
+| GET | `/api/products/{id}` | 401 | 401 | 200 / 404 bila tidak ada |
+| PUT/PATCH | `/api/products/{id}` | 401 | 401 | 200 |
+| DELETE | `/api/products/{id}` | 401 | 401 | 200 `{"message": "Produk berhasil dihapus."}` |
+
+Karena user API kini diketahui, dua hal ikut berubah di
+`ProductController`: produk yang dibuat lewat API tercatat atas nama
+pemilik token (bukan lagi "TriverseStore" tanpa pemilik), dan cek
+pemilik (`pastikanPemilik`) kini berlaku juga untuk API — hanya pemilik
+listing yang boleh mengubah/menghapusnya, sama seperti rute web.
+Listing seeder (`user_id` null) tetap boleh diurus user login mana pun.
+
+### Task 03 — Test JWT Authentication (Postman)
+
+Koleksi `TriverseStore.postman_collection.json` (import ke Postman,
+jalankan berurutan dari atas ke bawah — request 01 menyimpan token
+login ke variabel `token`, dipakai request 04–09):
+
+1. **Login** — `POST /api/login` → 200, `access_token` + `token_type`
+   `"bearer"`.
+2. **Copy token** — token otomatis tersimpan ke variabel `token`.
+3. **GET /api/products + Bearer token** → 200 SUCCESS, 10 produk seed.
+4. **Remove token** — `GET /api/products` tanpa header → 401
+   `{"message": "Unauthorized"}`.
+5. **Invalid token** — `GET /api/products` dengan
+   `Bearer invalidtoken` → 401 `{"message": "Token invalid"}`.
+6. Tambahan: login password salah → 401; login user tidak ditemukan
+   → 401; POST/PUT/DELETE dengan token valid → 201/200/200.
+
+Catatan pesan error: slide Task 03 PPT memakai `"Unauthorized"` /
+`"Token invalid"`, sedangkan slide Demo memakai `"Unauthenticated."` /
+`"Token is invalid."` — implementasi memakai pesan slide Task 03
+(keduanya 401, hanya teksnya berbeda).
+
+### Cara mencoba (curl)
+
+```bash
+# 1. Login, simpan token
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password"}' \
+  | python3 -c "import json,sys; print(json.load(sys.stdin)['access_token'])")
+
+# 2. Token valid -> 200
+curl http://127.0.0.1:8000/api/products \
+  -H "Authorization: Bearer $TOKEN"
+
+# 3. Tanpa token -> 401 {"message": "Unauthorized"}
+curl http://127.0.0.1:8000/api/products
+
+# 4. Token invalid -> 401 {"message": "Token invalid"}
+curl http://127.0.0.1:8000/api/products \
+  -H "Authorization: Bearer invalidtoken"
+```
+
+### Kenapa JWT dibuat tanpa package baru
+
+PPT tidak menetapkan package JWT apa pun (tidak menyebut
+`tymon/jwt-auth` maupun Sanctum — dan Sanctum bukan JWT, tokennya
+opaque dan disimpan di database). `JwtService` mengimplementasikan
+HS256 langsung dari spesifikasi (base64url + `hash_hmac('sha256')`,
+verifikasi dengan `hash_equals`, cek `exp`) — cukup untuk demo
+kuliah dan tanpa langkah `composer update` di laptop. Di aplikasi
+sungguhan, pakai library JWT yang terawat (mis.
+`php-open-source-saver/jwt-auth`).
+
 ## Poin Penjelasan untuk Dosen
 
 1. **Fungsi Migration:** cara Laravel mendefinisikan dan mengelola
@@ -237,6 +399,21 @@ Tidak perlu `composer install` (tidak ada package baru) dan tidak perlu
    berhasil dibuat, 404 data tidak ditemukan, 422 data gagal validasi —
    status code memberi tahu client hasil request tanpa harus membaca
    isi body.
+8. **Fungsi Authentication (Sprint 09):** memastikan identitas pengguna
+   sebelum mengakses resource — login memverifikasi email + password,
+   lalu server menerbitkan JWT sebagai bukti identitas.
+9. **Fungsi JWT (Sprint 09):** token berisi `header.payload.signature`
+   — payload membawa klaim (`sub`, `email`, `iat`, `exp`), signature
+   (HMAC-SHA256 dengan secret) membuktikan token tidak diubah; server
+   tidak perlu menyimpan token di database.
+10. **Fungsi Middleware JWT (Sprint 09):** penjaga di depan route
+    terproteksi — memeriksa header `Authorization: Bearer <token>`,
+    memverifikasi token, dan hanya meneruskan request bila token valid;
+    tanpa token atau token invalid dijawab 401.
+11. **Fungsi Protected Route (Sprint 09):** route yang hanya bisa
+    diakses dengan token valid — `Route::middleware('jwt.auth')`
+    membungkus `apiResource('products')` sehingga kelima endpoint
+    produk tertutup bagi request anonim.
 
 ## Pertanyaan Demo (Sprint 07)
 
@@ -262,6 +439,31 @@ Tidak perlu `composer install` (tidak ada package baru) dan tidak perlu
 - *Apa arti status code 200, 201, 404, 422? (Sprint 08)* — 200 sukses,
   201 data baru berhasil dibuat, 404 data tidak ditemukan, 422 data
   gagal validasi (mis. judul kosong atau lebih dari 100 karakter).
+- *Apa itu authentication? (Sprint 09)* — Memastikan identitas pengguna
+  sebelum mengakses resource ("Authentication = siapa kamu?").
+- *Apa perbedaan session dan token? (Sprint 09)* — Session menyimpan
+  status login di server (butuh cookie + penyimpanan server); token
+  menyimpan bukti login di client (dikirim tiap request lewat header).
+- *Apa itu JWT? (Sprint 09)* — Token JSON tiga bagian
+  `header.payload.signature`; payload berisi klaim, signature
+  membuktikan token tidak diubah.
+- *Mengapa JWT digunakan pada REST API? (Sprint 09)* — API stateless:
+  tiap request membawa buktinya sendiri, server tidak perlu menyimpan
+  sesi — cocok untuk client apa pun (web, HP, Postman).
+- *Dari mana JWT diperoleh? (Sprint 09)* — Dari `POST /api/login`
+  setelah email + password terverifikasi; respons berisi
+  `access_token` + `token_type: "bearer"`.
+- *Bagaimana client mengirim JWT? (Sprint 09)* — Lewat header
+  `Authorization: Bearer <token>` pada setiap request.
+- *Apa fungsi middleware? (Sprint 09)* — Menjaga route: memverifikasi
+  token sebelum request sampai ke Controller; token tidak valid
+  ditolak 401.
+- *Apa yang terjadi jika token tidak valid? (Sprint 09)* — Request
+  ditolak dengan 401 `{"message": "Token invalid"}`; tanpa token
+  401 `{"message": "Unauthorized"}`.
+- *Apa hubungan JWT dengan protected route? (Sprint 09)* — Protected
+  route hanya menerima request yang lolos middleware JWT; token valid
+  adalah "kunci"-nya.
 
 ## Evolusi dari Week Sebelumnya (Week 7 → Week 9)
 
@@ -288,11 +490,30 @@ Tidak perlu `composer install` (tidak ada package baru) dan tidak perlu
 | `resources/views/products/` | **Diubah.** Keempat Blade yang memakai gambar di-guard (`@if ($product->gambar)`); hero fan di katalog difilter produk bergambar; form judul `maxlength` 100. |
 | `routes/web.php`, migration, seeder | Tidak berubah. |
 
-Sprint 08 mengerjakan Controller, Routing, dan Validation yang mendalam
-dari Pertemuan 10: satu controller melayani web dan API, validasi
-diperketat, dan data produk tersedia sebagai JSON lewat REST API.
+## Evolusi Week 10 → Week 11
 
-Hasilnya: sembilan week, satu tampilan, satu dataset — setiap week hanya
+| Berkas/Folder | Perubahan |
+|---------------|-----------|
+| `config/jwt.php` | **Baru.** Secret (dari `JWT_SECRET`, fallback `APP_KEY`) + masa berlaku token (`JWT_TTL`, default 60 menit). |
+| `app/Services/JwtService.php` | **Baru.** Menerbitkan token (`issue`) dan memverifikasi token (`decode`) HS256 tanpa package baru — base64url + `hash_hmac('sha256')` + cek `exp`. |
+| `app/Services/JwtException.php` | **Baru.** Exception untuk token yang gagal diverifikasi. |
+| `app/Http/Middleware/JwtAuth.php` | **Baru.** Middleware `jwt.auth`: tanpa token → 401 `"Unauthorized"`; token invalid/kedaluwarsa → 401 `"Token invalid"`; token valid → user dimuat dari klaim `sub`. |
+| `app/Http/Controllers/Api/AuthController.php` | **Baru.** `POST /api/login`: validasi email/password → `Auth::attempt` → 200 `{"access_token", "token_type": "bearer", "user"}` atau 401 bila kredensial salah. |
+| `database/seeders/UserSeeder.php` | **Baru.** Akun demo login API (`user@example.com` / `password`, sama seperti contoh PPT). |
+| `database/seeders/DatabaseSeeder.php` | **Diubah.** Memanggil `UserSeeder` sesudah `ProductSeeder`. |
+| `routes/api.php` | **Diubah.** `POST /api/login` (publik) + `apiResource('products')` dibungkus `Route::middleware('jwt.auth')` — kelima endpoint kini wajib JWT. |
+| `bootstrap/app.php` | **Diubah.** Alias middleware `jwt.auth` didaftarkan. |
+| `.env.example` | **Diubah.** `JWT_SECRET` + `JWT_TTL=60` ditambahkan. |
+| `app/Http/Controllers/ProductController.php` | **Diubah.** Cek pemilik (`pastikanPemilik`) kini berlaku juga untuk API — Sprint 08 melewatinya karena demo API tanpa login; Sprint 09 user API diketahui dari JWT. Produk API kini tercatat atas nama pemilik token. |
+| `TriverseStore.postman_collection.json` | **Baru.** 9 request uji Sprint 09 (login, token valid, tanpa token, token invalid, CRUD). |
+| `composer.json`, migration, seeder produk, web | Tidak berubah. |
+
+Sprint 09 mengerjakan JWT Authentication dari Pertemuan 11: login
+mengeluarkan token, middleware memverifikasi token, dan seluruh REST
+API products menjadi protected route — request tanpa token atau dengan
+token invalid ditolak 401, token valid diterima.
+
+Hasilnya: sebelas week, satu tampilan, satu dataset — setiap week hanya
 mengubah **satu lapisan** (struktur → perilaku → sumber data → sisi server →
 objek → arsitektur → framework + database), sehingga merge antar week
 tidak pernah bentrok.
