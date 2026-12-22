@@ -11,8 +11,30 @@
             <div class="stat-card"><div class="stat-label">Total listing</div><div class="stat-value">{{ $stats['produk'] }}</div><div class="stat-note">{{ $stats['produk_tersedia'] }} tersedia</div></div>
             <div class="stat-card"><div class="stat-label">Pengguna</div><div class="stat-value">{{ $stats['pengguna'] }}</div><div class="stat-note">akun terdaftar</div></div>
             <div class="stat-card"><div class="stat-label">Top up menunggu</div><div class="stat-value clay">{{ $stats['topup_menunggu'] }}</div><div class="stat-note">perlu diproses</div></div>
-            <div class="stat-card"><div class="stat-label">Peran kamu</div><div class="stat-value sage">Admin</div><div class="stat-note">{{ auth()->user()->email }}</div></div>
+            <div class="stat-card"><div class="stat-label">Escrow aktif</div><div class="stat-value sage">{{ $stats['escrow_aktif'] }}</div><div class="stat-note">dana ditahan Rp {{ number_format($stats['dana_ditahan'], 0, ',', '.') }}</div></div>
         </div>
+
+        <h2 class="admin-head">Transaksi Rekber (Escrow)</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Kode</th><th>Listing</th><th>Pembeli</th><th>Penjual</th><th>Dana</th><th>Status</th></tr></thead>
+                <tbody>
+                @forelse ($transactions as $transaction)
+                    <tr>
+                        <td><a href="{{ route('transactions.show', $transaction->id) }}">{{ $transaction->kode }}</a></td>
+                        <td>{{ $transaction->product?->judul ?? '-' }}</td>
+                        <td>{{ $transaction->buyer?->name }}</td>
+                        <td>{{ $transaction->seller?->name }}</td>
+                        <td>Rp {{ number_format($transaction->harga, 0, ',', '.') }}</td>
+                        <td>{{ $transaction->status }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6">Belum ada transaksi rekber.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+        {{ $transactions->links() }}
 
         <h2 class="admin-head">Listing</h2>
         <div class="admin-table-wrap">
