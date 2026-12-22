@@ -104,6 +104,7 @@ class ProductController extends Controller
     // Form tambah produk.
     public function create()
     {
+        abort_if(auth()->user()?->is_admin, 403, 'Admin hanya mengelola dan menjadi escrow, tidak ikut jual beli.');
         return view('products.create', [
             'kategoriList' => $this->kategoriList(),
         ]);
@@ -119,6 +120,7 @@ class ProductController extends Controller
     // login, penjual diisi 'TriverseStore' dengan user_id null.
     public function store(Request $request)
     {
+        abort_if($request->user()?->is_admin, 403, 'Admin hanya mengelola dan menjadi escrow, tidak ikut jual beli.');
         $isApi = $this->isApi($request);
         $data = $request->validate($this->rules(! $isApi), $this->messages());
 
