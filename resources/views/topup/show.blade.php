@@ -16,11 +16,11 @@
             <div class="form-card">
                 <p class="form-step">Langkah 2 dari 3 — Order dicatat</p>
                 <h2>Ringkasan order</h2>
-                <p>Mode demo: tidak ada pembayaran sungguhan. Order ini hanya contoh alur top up.</p>
                 <dl class="spec-list">
                     <div class="spec-row"><dt>Game</dt><dd>{{ $order->game }}</dd></div>
                     <div class="spec-row"><dt>Mata Uang</dt><dd>{{ $mataUang }}</dd></div>
-                    <div class="spec-row"><dt>Nominal</dt><dd>{{ $order->getNominalLabel() }}</dd></div>
+                    <div class="spec-row"><dt>Paket</dt><dd>{{ $order->paket ?? '-' }}</dd></div>
+                    <div class="spec-row"><dt>Total Bayar</dt><dd>{{ $order->getNominalLabel() }}</dd></div>
                     <div class="spec-row"><dt>ID Akun Game</dt><dd>{{ $order->game_user_id }}</dd></div>
                     <div class="spec-row"><dt>Status</dt><dd><span class="badge badge-limited">{{ $order->status }}</span></dd></div>
                     <div class="spec-row"><dt>Dibuat</dt><dd>{{ $order->created_at->format('d M Y, H:i') }}</dd></div>
