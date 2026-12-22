@@ -2414,3 +2414,12 @@ h1, h2, h3, .display {
 .admin-table th{color:var(--ink-soft);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.04em}
 .admin-table select{padding:7px 9px;border:1px solid var(--line-dark);border-radius:var(--radius-sm);background:var(--white);font:inherit}
 @media (max-width:640px){.chat-bubble{max-width:88%}.chat-form{flex-direction:column}}
+
+
+/* Rekber / escrow */
+.escrow-panel{max-width:720px}
+.escrow-steps{margin:18px 0;padding-left:22px;color:var(--ink-soft);display:grid;gap:8px}
+.escrow-steps li.done{color:var(--sage-dark);font-weight:600}
+.escrow-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.escrow-putusan{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.escrow-putusan input{flex:1;min-width:220px;padding:11px 13px;border:1px solid var(--line-dark);border-radius:var(--radius);background:var(--white);font:inherit}
