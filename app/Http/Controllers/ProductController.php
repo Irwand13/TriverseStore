@@ -25,6 +25,7 @@ class ProductController extends Controller
         $kataKunci = trim($request->query('q', ''));
 
         $products = Product::query()
+            ->when(! $this->isApi($request), fn ($query) => $query->where('status', '!=', 'Terjual'))
             ->when($kategoriAktif !== 'Semua', fn ($query) => $query->where('kategori', $kategoriAktif))
             ->when($kataKunci !== '', fn ($query) => $query->where(function ($query) use ($kataKunci) {
                 $query->where('judul', 'like', '%' . $kataKunci . '%')
@@ -40,7 +41,7 @@ class ProductController extends Controller
 
         return view('products.index', [
             'products' => $products,
-            'totalProducts' => Product::count(),
+            'totalProducts' => Product::where('status', '!=', 'Terjual')->count(),
             'sellerCount' => Product::distinct('seller_nama')->count('seller_nama'),
             'kategoriAktif' => $kategoriAktif,
             'kataKunci' => $kataKunci,
@@ -58,6 +59,7 @@ class ProductController extends Controller
         $urut = $request->query('urut', 'terbaru');
 
         $products = Product::query()
+            ->where('status', '!=', 'Terjual')
             ->when($kategoriAktif !== 'Semua', fn ($query) => $query->where('kategori', $kategoriAktif))
             ->when($kataKunci !== '', fn ($query) => $query->where(function ($query) use ($kataKunci) {
                 $query->where('judul', 'like', '%' . $kataKunci . '%')
@@ -90,6 +92,7 @@ class ProductController extends Controller
         }
 
         $related = Product::where('kategori', $product->kategori)
+            ->where('status', '!=', 'Terjual')
             ->where('id', '!=', $product->id)
             ->orderBy('id')
             ->take(3)
