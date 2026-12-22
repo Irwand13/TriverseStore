@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('topup_orders', function (Blueprint $table) {
+        Schema::table('top_up_orders', function (Blueprint $table) {
             $table->string('paket')->nullable()->after('game');
         });
     }
 
     public function down(): void
     {
-        Schema::table('topup_orders', function (Blueprint $table) {
+        Schema::table('top_up_orders', function (Blueprint $table) {
             $table->dropColumn('paket');
         });
     }
