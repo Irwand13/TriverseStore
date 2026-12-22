@@ -19,5 +19,6 @@ Route::middleware('jwt.auth')->group(function () {
     // DELETE /api/products/{id} — lima endpoint Sprint 08,
     // kini semuanya wajib JWT.
     Route::apiResource('products', ProductController::class)
-        ->parameters(['products' => 'product']);
+        ->parameters(['products' => 'product'])
+        ->names('api.products');
 });
