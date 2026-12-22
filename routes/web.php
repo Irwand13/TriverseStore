@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ProductController;
@@ -58,6 +59,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.readAll');
     Route::get('/notifikasi/{id}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::get('/transaksi', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::post('/transaksi/mulai/{productId}', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::get('/transaksi/{id}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::post('/transaksi/{id}/bayar', [TransactionController::class, 'bayar'])->name('transactions.bayar');
+    Route::post('/transaksi/{id}/serahkan', [TransactionController::class, 'serahkan'])->name('transactions.serahkan');
+    Route::post('/transaksi/{id}/terima', [TransactionController::class, 'terima'])->name('transactions.terima');
+    Route::post('/transaksi/{id}/sengketa', [TransactionController::class, 'sengketa'])->name('transactions.sengketa');
+    Route::post('/transaksi/{id}/batal', [TransactionController::class, 'batal'])->name('transactions.batal');
+    Route::post('/admin/transaksi/{id}/tahan', [TransactionController::class, 'adminTahan'])->name('admin.transactions.tahan');
+    Route::post('/admin/transaksi/{id}/putusan', [TransactionController::class, 'adminPutusan'])->name('admin.transactions.putusan');
 
     Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::put('/admin/produk/{id}/status', [AdminController::class, 'productStatus'])->name('admin.products.status');
