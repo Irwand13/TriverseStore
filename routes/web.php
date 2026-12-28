@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/mulai/{productId}', [ChatController::class, 'start'])->name('chat.start');
     Route::get('/chat/{id}', [ChatController::class, 'show'])->name('chat.show');
+    Route::get('/chat/{id}/messages', [ChatController::class, 'messages'])->name('chat.messages');
     Route::post('/chat/{id}', [ChatController::class, 'store'])->name('chat.store');
 
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
