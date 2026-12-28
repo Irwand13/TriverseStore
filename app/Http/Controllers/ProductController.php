@@ -269,7 +269,7 @@ class ProductController extends Controller
     // lewat form, melainkan oleh Controller saat menyimpan.
     // Gambar wajib saat tambah, opsional saat ubah (pakai lama).
     //
- // judul maksimal maksimal 100
+ // judul maksimal 100
     // karakter (sebelumnya 255). Gambar opsional bila request
     // datang lewat API JSON yang tidak membawa file.
     private function rules(bool $gambarWajib): array
