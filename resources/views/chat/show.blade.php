@@ -1,7 +1,7 @@
 @extends('layouts.app', ['judul' => 'Chat'])
 
 @section('content')
-    <div class="container">
+    <div class="container narrow chat-page">
         <div class="page-head">
             <nav class="breadcrumb" aria-label="Breadcrumb">
                 <a href="{{ route('chat.index') }}">Chat</a>
@@ -15,14 +15,15 @@
             @endif
         </div>
 
-        <div class="chat-thread" id="chat-thread" data-url="{{ route('chat.messages', $conversation->id) }}">
+        <div class="chat-thread" id="chat-thread" role="log" aria-label="Riwayat pesan" aria-relevant="additions"
+             tabindex="0" data-url="{{ route('chat.messages', $conversation->id) }}">
             @forelse ($conversation->messages as $message)
                 <div data-message-id="{{ $message->id }}" class="chat-bubble {{ $message->sender_id === auth()->id() ? 'mine' : 'theirs' }}">
                     <p>{{ $message->body }}</p>
                     <span>{{ $message->created_at->format('d M H:i') }}@if ($message->sender_id === auth()->id()) · <small @unless ($message->read_at) data-unread @endunless>{{ $message->read_at ? 'Dibaca' : 'Terkirim' }}</small>@endif</span>
                 </div>
             @empty
-                <div class="state-box" data-empty><p>Belum ada pesan. Sapa penjualnya, tanya kondisi akunnya.</p></div>
+                <div class="state-box" data-empty><p>Belum ada pesan. Kirim pesan untuk memulai percakapan.</p></div>
             @endforelse
         </div>
 

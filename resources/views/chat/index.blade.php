@@ -1,7 +1,7 @@
 @extends('layouts.app', ['judul' => 'Chat'])
 
 @section('content')
-    <div class="container">
+    <div class="container narrow chat-page">
         <div class="page-head">
             <h1>Chat</h1>
             <p>Percakapanmu dengan penjual dan pembeli.</p>
