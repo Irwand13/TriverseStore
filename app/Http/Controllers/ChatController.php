@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
 use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ChatController extends Controller
 {
@@ -37,8 +39,6 @@ class ChatController extends Controller
             'buyer_id' => $user->id,
             'seller_id' => $product->user_id,
         ]);
-        
-        
 
         return redirect()->route('chat.show', $conversation->id);
     }
@@ -57,26 +57,14 @@ class ChatController extends Controller
     }
 
     public function messages(Request $request, int $id)
-{
-    $conversation = $this->milikUser($request, $id);
-    $userId = $request->user()->id;
+    {
+        $conversation = $this->milikUser($request, $id);
+        $messages = $conversation->messages()->get()
+            ->map(fn (Message $message) => $this->messageData($message, $request->user()->id));
 
-    $messages = $conversation->messages()
-        ->get()
-        ->map(function ($message) use ($userId) {
-            return [
-                'id' => $message->id,
-                'body' => $message->body,
-                'is_mine' => $message->sender_id === $userId,
-                'time' => $message->created_at->format('d M H:i'),
-                'is_read' => $message->read_at !== null,
-            ];
-        });
+        return response()->json(['messages' => $messages])->header('Cache-Control', 'no-store');
+    }
 
-    return response()->json([
-        'messages' => $messages,
-    ])->header('Cache-Control', 'no-store');
-}
     public function store(Request $request, int $id)
     {
         $conversation = $this->milikUser($request, $id);
@@ -85,28 +73,38 @@ class ChatController extends Controller
         ]);
 
         $user = $request->user();
-        $conversation->messages()->create([
-            'sender_id' => $user->id,
-            'body' => $data['body'],
-        ]);
-        $conversation->touch();
+        $message = DB::transaction(function () use ($conversation, $user, $data) {
+            $message = $conversation->messages()->create([
+                'sender_id' => $user->id,
+                'body' => $data['body'],
+            ]);
+            $conversation->touch();
 
-        $lawan = $conversation->otherParty($user->id);
-        if ($lawan) {
-            AppNotification::kirim(
-                $lawan->id,
-                'chat',
-                'Pesan baru dari ' . $user->name,
-                mb_strimwidth($data['body'], 0, 90, '...'),
-                route('chat.show', $conversation->id)
-            );
-        }
+            $recipientId = $user->id === $conversation->buyer_id ? $conversation->seller_id : $conversation->buyer_id;
+            AppNotification::kirim($recipientId, 'chat', 'Pesan baru dari ' . $user->name,
+                mb_strimwidth($data['body'], 0, 90, '...'), route('chat.show', $conversation->id));
+
+            return $message;
+        }, 3);
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Pesan berhasil dikirim.',
+                'sent' => $this->messageData($message, $user->id),
             ], 201);
         }
+
         return redirect()->route('chat.show', $conversation->id);
+    }
+
+    private function messageData(Message $message, int $userId): array
+    {
+        return [
+            'id' => $message->id,
+            'body' => $message->body,
+            'is_mine' => $message->sender_id === $userId,
+            'time' => $message->created_at->format('d M H:i'),
+            'is_read' => $message->read_at !== null,
+        ];
     }
 
     private function milikUser(Request $request, int $id): Conversation
