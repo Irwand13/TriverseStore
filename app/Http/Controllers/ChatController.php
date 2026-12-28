@@ -37,6 +37,8 @@ class ChatController extends Controller
             'buyer_id' => $user->id,
             'seller_id' => $product->user_id,
         ]);
+        
+        
 
         return redirect()->route('chat.show', $conversation->id);
     }
@@ -99,7 +101,11 @@ class ChatController extends Controller
                 route('chat.show', $conversation->id)
             );
         }
-
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pesan berhasil dikirim.',
+            ], 201);
+        }
         return redirect()->route('chat.show', $conversation->id);
     }
 

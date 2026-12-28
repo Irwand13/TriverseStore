@@ -35,7 +35,100 @@
         @error('body')<p class="form-error">{{ $message }}</p>@enderror
     </div>
     <script>
-        var t = document.getElementById('chat-thread');
-        if (t) t.scrollTop = t.scrollHeight;
-    </script>
+    const thread = document.getElementById('chat-thread');
+    const form = document.querySelector('.chat-form');
+    const input = form.querySelector('[name="body"]');
+    const button = form.querySelector('button');
+
+    const messagesUrl = @json(route('chat.messages', $conversation->id));
+
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    form.after(feedback);
+
+    async function loadMessages() {
+        const response = await fetch(messagesUrl, {
+            headers: {
+                'Accept': 'application/json'
+            },
+            cache: 'no-store'
+        });
+
+        if (!response.ok || response.redirected) {
+            throw new Error('Gagal mengambil pesan.');
+        }
+
+        const data = await response.json();
+
+        thread.replaceChildren();
+
+        data.messages.forEach(message => {
+            const bubble = document.createElement('div');
+
+            bubble.className = 'chat-bubble ' +
+                (message.is_mine ? 'mine' : 'theirs');
+
+            const body = document.createElement('p');
+            body.textContent = message.body;
+
+            const time = document.createElement('span');
+            time.textContent = message.time;
+
+            if (message.is_mine) {
+                time.textContent += message.is_read
+                    ? ' · Dibaca'
+                    : ' · Terkirim';
+            }
+
+            bubble.append(body, time);
+            thread.appendChild(bubble);
+        });
+
+        thread.scrollTop = thread.scrollHeight;
+    }
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!input.value.trim() || button.disabled) return;
+
+        const formData = new FormData(form);
+
+        button.disabled = true;
+        input.disabled = true;
+        feedback.textContent = '';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                body: formData
+            });
+
+            if (!response.ok || response.redirected) {
+                throw new Error('Pesan gagal dikirim.');
+            }
+
+            input.value = '';
+
+            try {
+                await loadMessages();
+            } catch (error) {
+                feedback.textContent =
+                    'Pesan terkirim. Muat ulang untuk melihatnya.';
+            }
+
+        } catch (error) {
+            feedback.textContent = error.message;
+        } finally {
+            button.disabled = false;
+            input.disabled = false;
+            input.focus();
+        }
+    });
+
+    thread.scrollTop = thread.scrollHeight;
+</script>
 @endsection
