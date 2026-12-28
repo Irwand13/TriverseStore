@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   Layout utama — Week 7 · Sprint 06 (MVC)
+   Layout utama
    renderLayout() adalah satu-satunya tempat kerangka HTML
    (head, header, footer) ditulis. Controller memanggilnya
    dengan judul halaman + file View konten + data; konten
@@ -75,8 +75,8 @@ function renderLayout(string $judul, string $kontenFile, array $data = []): void
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>&copy; 2026 TriverseStore — Tugas Kelompok Web Programming.</span>
-                <span>Week 7 · Sprint 06 — MVC</span>
+                <span>&copy; 2026 TriverseStore. Seluruh hak cipta dilindungi.</span>
+                <span>Marketplace akun &amp; item game dengan rekber admin</span>
             </div>
         </div>
     </footer>

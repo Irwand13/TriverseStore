@@ -68,7 +68,7 @@
         <div class="section-head">
             <div>
                 <h2>Order top up saya</h2>
-                <p>Pesanan top up game yang tercatat di akunmu (demo).</p>
+                <p>Pesanan top up game yang tercatat di akunmu.</p>
             </div>
             <a class="btn btn-primary" href="{{ route('topup.create') }}">Top Up Game</a>
         </div>

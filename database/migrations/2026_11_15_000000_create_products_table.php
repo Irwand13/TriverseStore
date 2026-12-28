@@ -4,10 +4,10 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Struktur tabel products — cerminan create_programs_table di PPT,
+// Struktur tabel products — cerminan create_programs_table di spesifikasi,
 // kolomnya disesuaikan dengan dataset kanonis TriverseStore (DATASET.md).
 // Penjual disimpan sebagai kolom biasa (seller_nama, seller_rating,
-// seller_penjualan, seller_kota): Sprint 07 hanya membahas satu
+// seller_penjualan, seller_kota): hanya membahas satu
 // model/tabel, relasi antar tabel masuk materi berikutnya.
 return new class extends Migration
 {

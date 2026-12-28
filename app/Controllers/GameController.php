@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   GameController — Week 7 · Sprint 06 (MVC)
+   GameController
    Controller adalah perantara: menerima request, meminta data
    ke Model, lalu meneruskan data ke View. Controller TIDAK
    menulis HTML dan TIDAK menyimpan data sendiri.
@@ -45,7 +45,7 @@ class GameController
 
         $related = Game::related($game);
 
-        // Demo class Cart (diwarisi dari Week 6): Controller menyiapkan
+ // awal class Cart (diwarisi dari): Controller menyiapkan
         // objeknya, View hanya menampilkannya.
         $cart = new Cart();
         if (!$game->isTerjual()) {

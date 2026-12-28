@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Week 12: kolom gambar boleh kosong, produk dari API tidak
+//: kolom gambar boleh kosong, produk dari API tidak
 // wajib membawa file. Upload user kini disimpan di disk
 // public dan path-nya dicatat di kolom ini.
 return new class extends Migration

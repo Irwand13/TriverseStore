@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   Helper khusus View — Week 7 · Sprint 06 (MVC)
+   Helper khusus View
    Fungsi pemformat tampilan yang dipakai file-file View.
    View tidak mengambil data sendiri; helper ini hanya
    memformat data yang sudah diserahkan Controller.

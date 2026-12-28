@@ -1,5 +1,5 @@
 <?php
-/* View: Detail produk — Week 7 (MVC)
+/* View: Detail produk
    Menerima dari Controller: $game (Model Game), $related (Game[]),
    $cart (Model Cart). Semua nilai ditampilkan dengan short echo
    <?= ?> dari method objek — View tidak mengambil data sendiri. */
@@ -64,11 +64,11 @@ $coret = $game->getHargaCoret();
             </div>
         </div>
 
-        <!-- ===== Demo Class Cart (objek disiapkan Controller) ===== -->
+ <!-- ===== Ringkasan Keranjang ===== -->
         <section class="section" style="padding-top: 0;">
             <div class="section-head">
                 <div>
-                    <h2>Demo Class Cart</h2>
+                    <h2>Ringkasan Keranjang</h2>
                     <p>Objek <em>Cart</em> disiapkan oleh Controller dan diteruskan ke View ini — View hanya menampilkannya.</p>
                 </div>
             </div>

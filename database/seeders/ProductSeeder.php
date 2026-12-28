@@ -6,7 +6,7 @@ use App\Models\Product;
 use Illuminate\Database\Seeder;
 
 // Sepuluh produk kanonis TriverseStore — nilainya identik dengan
-// DATASET.md dan Model Game Week 7. Seeder ini yang mengisi
+// DATASET.md dan Model Game. Seeder ini yang mengisi
 // database supaya katalog langsung tampil setelah migrate.
 class ProductSeeder extends Seeder
 {

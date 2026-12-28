@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 // Satu Product = satu listing akun game di tabel products.
-// Pengganti Model Game Week 7: datanya kini hidup di database
+// Pengganti Model Game: datanya kini hidup di database
 // dan diurus Eloquent (all, find, create, update, delete),
 // bukan lagi array statis di dalam class.
 class Product extends Model
@@ -30,7 +30,7 @@ class Product extends Model
         'diskon' => 'integer',
     ];
 
-    // URL publik gambar: upload user sejak week 12 tinggal di
+ // URL publik gambar: upload user sekarang tinggal di
     // disk public (products/...), tampil lewat storage/...;
     // upload lama di uploads/... tetap dibuka apa adanya,
     // sepuluh key art seeder tetap di assets/img.

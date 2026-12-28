@@ -64,7 +64,7 @@ class TransactionController extends Controller
         return view('transactions.show', compact('transaction'));
     }
 
-    // Pembeli menyatakan sudah membayar ke admin (demo, tanpa gateway).
+ // Pembeli menyatakan sudah membayar ke admin .
     public function bayar(Request $request, int $id)
     {
         $transaction = $this->bolehLihat($request, $id);

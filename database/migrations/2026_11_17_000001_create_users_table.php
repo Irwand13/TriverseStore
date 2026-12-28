@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 // Tabel users untuk login/daftar akun TriverseStore. Dibuat
-// sekarang karena Sprint 07 kemarin belum butuh auth.
+// sekarang karena kemarin belum butuh auth.
 return new class extends Migration
 {
     public function up(): void

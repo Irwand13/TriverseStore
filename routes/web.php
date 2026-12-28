@@ -21,7 +21,7 @@ Route::get('/market', [ProductController::class, 'market'])->name('market');
 // Tentang kami.
 Route::view('/tentang', 'tentang')->name('tentang');
 
-// Top up game (demo, tanpa payment gateway).
+// Top up game .
 Route::get('/topup', [TopUpController::class, 'create'])->name('topup.create');
 Route::post('/topup', [TopUpController::class, 'store'])->name('topup.store');
 Route::get('/topup/{id}', [TopUpController::class, 'show'])->name('topup.show');
@@ -36,7 +36,7 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-// Rute CRUD produk. Polanya sama seperti contoh route di PPT
+// Rute CRUD produk. Polanya sama seperti contoh route di spesifikasi
 // (Route::get menerima request, mengembalikan response),
 // hanya saja tiap rute diteruskan ke method Controller.
 // Tulis/ubah/hapus hanya untuk user login; tamu diarahkan

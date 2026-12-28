@@ -1,6 +1,6 @@
 <?php
 /* ============================================================
-   Model Seller — Week 7 · Sprint 06 (MVC)
+   Model Seller
    W6.1/W6.3: class sebagai blueprint, property private
    (encapsulation), constructor untuk nilai awal, dan getter
    sebagai akses aman dari luar class.

@@ -1,5 +1,5 @@
 <?php
-/* View: 404 — Week 7 (MVC). Menerima $pesan dari Controller. */
+/* View: 404. Menerima $pesan dari Controller. */
 ?>
     <main class="container">
         <div class="notfound">

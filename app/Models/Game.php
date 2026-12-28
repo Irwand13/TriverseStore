@@ -1,9 +1,9 @@
 <?php
 /* ============================================================
-   Model Game — Week 7 · Sprint 06 (MVC)
+   Model Game
    Satu objek Game = satu listing akun game. Data (property)
    dan perilaku (method) kini menyatu di dalam class — inilah
-   perbedaan OOP dari Week 5 yang prosedural.
+   perbedaan OOP dari pendekatan prosedural.
    Relasi: setiap Game MEMEGANG satu objek Seller.
    ============================================================ */
 
@@ -95,7 +95,7 @@ class Game
         return (int) round($this->harga / (1 - $this->diskon / 100));
     }
 
-    /** Kelas badge CSS mengikuti status — logika pindah dari function lepas (Week 5) menjadi method. */
+ /** Kelas badge CSS mengikuti status — logika pindah dari function lepas () menjadi method. */
     public function getBadgeClass(): string
     {
         return match ($this->status) {
@@ -110,14 +110,14 @@ class Game
         return $this->status === 'Terjual';
     }
 
-    /** Ringkasan produk satu baris, dipakai panel demo keranjang. */
+ /** Ringkasan produk satu baris, dipakai panel awal keranjang. */
     public function getRingkasan(): string
     {
         return $this->judul . ' — ' . $this->game . ' (' . $this->status . ')';
     }
 
     /* ==========================================================
-       Akses data — tugas MODEL dalam MVC (Week 7 · Sprint 06)
+       Akses data — peran Model dalam MVC
        Model mengelola data aplikasi: menyimpan dataset kanonis
        dan menyediakan cara mengambilnya (all, find, related).
        Di proyek nyata sumber ini adalah database; di sini data
@@ -204,7 +204,7 @@ class Game
 
     /**
      * Menyaring katalog berdasarkan kategori & kata kunci —
-     * logika filter yang di Week 5–6 ditulis di halaman kini
+ * logika filter yang di–6 ditulis di halaman kini
      * menjadi tanggung jawab Model.
      *
      * @return Game[]

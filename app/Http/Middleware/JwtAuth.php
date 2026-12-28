@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-// Middleware JWT Sprint 09 (PPT: "JWT CHECK").
+// Middleware JWT .
 // Request tanpa token -> 401 {"message": "Unauthorized"}.
 // Token invalid/kedaluwarsa -> 401 {"message": "Token invalid"}.
 // Token valid -> user dimuat dari klaim sub dan request diteruskan.

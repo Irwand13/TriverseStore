@@ -43,7 +43,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Akun admin demo; produk seeder yang belum punya pemilik
+ // Akun admin awal; produk seeder yang belum punya pemilik
         // dipegang admin supaya tombol chat penjual selalu punya tujuan.
         $adminId = DB::table('users')->where('email', 'admin@triversestore.test')->value('id');
         if (! $adminId) {

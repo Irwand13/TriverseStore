@@ -6,15 +6,15 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-// Controller tetap menjadi perantara seperti di Week 7: menerima
+// Controller menjadi perantara: menerima
 // request, meminta data ke Model, lalu meneruskan ke View.
 // Bedanya, Model kini membaca dari database lewat Eloquent.
 //
-// Sprint 08: controller yang sama juga melayani REST API
+// controller yang sama juga melayani REST API
 // (routes/api.php). Bila request datang lewat /api, responsnya
 // JSON; bila lewat web, responsnya tetap View/redirect seperti
 // sebelumnya. Satu controller, dua macam respons — sesuai pola
-// PPT yang memakai satu ProgramController untuk web dan API.
+// pola satu ProgramController untuk web dan API.
 class ProductController extends Controller
 {
     // Katalog: ambil produk terfilter dari Model, serahkan ke View.
@@ -119,7 +119,7 @@ class ProductController extends Controller
     // di-upload user — tidak ada lagi gambar default.
     //
     // Lewat API (JSON): gambar boleh kosong dan penjual diisi
-    // dari user pemilik JWT (Sprint 09); kalau user tidak
+ // dari user pemilik JWT; kalau user tidak
     // login, penjual diisi 'TriverseStore' dengan user_id null.
     public function store(Request $request)
     {
@@ -142,7 +142,7 @@ class ProductController extends Controller
             'harga' => $data['harga'],
             'diskon' => 0,
             'status' => 'Tersedia',
-            // Kolom gambar nullable sejak week 12, jadi produk API
+ // Kolom gambar nullable sekarang, jadi produk API
             // tanpa gambar disimpan sebagai null.
             'gambar' => $request->hasFile('gambar') ? $this->simpanGambar($request) : null,
             'deskripsi_singkat' => $data['deskripsi_singkat'],
@@ -179,7 +179,7 @@ class ProductController extends Controller
     // berubah; penjual dan data lain tetap seperti semula.
     // Gambar lama tetap dipakai bila tidak ada upload baru.
     //
-    // Sprint 09: cek pemilik berlaku juga untuk API — user
+ // cek pemilik berlaku juga untuk API — user
     // diketahui dari JWT, jadi hanya pemilik listing yang
     // boleh mengubahnya (sama seperti rute web).
     public function update(Request $request, $id)
@@ -222,7 +222,7 @@ class ProductController extends Controller
     // tidak bisa dihapus.
     //
     // Lewat API: kembalikan JSON {"message": "Produk berhasil
-    // dihapus."} seperti demo PPT. Sprint 09: cek pemilik
+ // dihapus."} seperti awal spesifikasi. : cek pemilik
     // berlaku juga untuk API (user diketahui dari JWT).
     public function destroy(Request $request, $id)
     {
@@ -254,7 +254,7 @@ class ProductController extends Controller
     // Listing seeder tidak punya pemilik, jadi boleh diurus
     // user login mana pun; listing ber-pemilik hanya oleh pemiliknya.
     //
-    // Catatan Sprint 09: sejak API dilindungi JWT, cek ini
+ // Catatan : sejak API dilindungi JWT, cek ini
     // berlaku untuk web dan API — user API diketahui dari
     // token, jadi pemiliknya bisa dicocokkan seperti di web.
     private function pastikanPemilik(Product $product): void
@@ -269,7 +269,7 @@ class ProductController extends Controller
     // lewat form, melainkan oleh Controller saat menyimpan.
     // Gambar wajib saat tambah, opsional saat ubah (pakai lama).
     //
-    // Sprint 08: judul mengikuti aturan PPT — maksimal 100
+ // judul maksimal maksimal 100
     // karakter (sebelumnya 255). Gambar opsional bila request
     // datang lewat API JSON yang tidak membawa file.
     private function rules(bool $gambarWajib): array
@@ -285,7 +285,7 @@ class ProductController extends Controller
     }
 
     // Pesan error validasi Bahasa Indonesia, mengikuti contoh
-    // PPT ("Nama wajib diisi.", "Nama maksimal 100 karakter.").
+ // spesifikasi ("Nama wajib diisi.", "Nama maksimal 100 karakter.").
     // Pesan ini yang tampil di form web dan di respons 422 API.
     private function messages(): array
     {
@@ -312,7 +312,7 @@ class ProductController extends Controller
     }
 
     // Simpan upload ke disk public (storage/app/public/products)
-    // sesuai materi week 12; yang disimpan di database hanya
+ // yang disimpan di database hanya
     // path relatifnya, mis. products/abc123.jpg. File tampil
     // lewat asset('storage/...') sesudah php artisan storage:link.
     private function simpanGambar(Request $request): string
@@ -321,7 +321,7 @@ class ProductController extends Controller
     }
 
     // Hapus file upload lama saat diganti atau saat produk dihapus.
-    // Path lama uploads/products/... (sebelum week 12) tetap
+ // Path lama uploads/products/... (format lama) tetap
     // dibersihkan dari public/. Key art kanonis seeder
     // (assets/img) bukan milik user, jadi tidak pernah dihapus.
     private function hapusGambarUpload(?string $gambar): void

@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 // Satu TopUpOrder = satu pesanan top up game. Nominal disimpan
-// sebagai angka rupiah; statusnya demo ("Menunggu").
+// sebagai angka rupiah; statusnya awal ("Menunggu").
 class TopUpOrder extends Model
 {
     protected $fillable = [

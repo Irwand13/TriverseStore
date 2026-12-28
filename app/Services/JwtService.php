@@ -5,13 +5,13 @@ namespace App\Services;
 use App\Models\User;
 
 // JSON Web Token (HS256) tanpa package tambahan — dibuat
-// mengikuti anatomi di PPT Week 11: header.payload.signature,
+// mengikuti anatomi di spesifikasi: header.payload.signature,
 // signature = HMAC-SHA256 atas header.payload dengan secret.
 //
-// Header:  {"alg": "HS256", "typ": "JWT"}
+// Header: {"alg": "HS256", "typ": "JWT"}
 // Payload: {"iss", "sub" (id user), "name", "email", "iat", "exp"}
 //
-// Kenapa tanpa package (mis. tymon/jwt-auth)? PPT tidak
+// Kenapa tanpa package (mis. tymon/jwt-auth)? spesifikasi tidak
 // menetapkan package apa pun, dan tanpa package baru tidak
 // ada langkah composer tambahan di laptop — cukup
 // php artisan migrate --seed lalu php artisan serve.

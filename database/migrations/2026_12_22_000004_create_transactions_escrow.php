@@ -25,11 +25,11 @@ return new class extends Migration
         });
 
         // Admin hanya mengelola dan jadi escrow, tidak jual beli:
-        // listing seeder dipindah dari admin ke akun penjual demo.
+ // listing seeder dipindah dari admin ke akun penjual awal.
         $sellerId = DB::table('users')->where('email', 'user@example.com')->value('id');
         if (! $sellerId) {
             $sellerId = DB::table('users')->insertGetId([
-                'name' => 'Demo User',
+                'name' => 'Pengguna Triverse',
                 'email' => 'user@example.com',
                 'password' => Hash::make('password'),
                 'created_at' => now(),

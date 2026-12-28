@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 // Di Railway database SQLite dibuat ulang tiap deploy dan seeder
-// tidak dijalankan otomatis, jadi data demo diisi dari migrasi
+// tidak dijalankan otomatis, jadi data awal diisi dari migrasi
 // ini kalau tabelnya masih kosong.
 return new class extends Migration
 {

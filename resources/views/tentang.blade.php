@@ -95,8 +95,8 @@
         <div class="container">
             <div class="section-head">
                 <div>
-                    <h2>Tim di balik TriverseStore</h2>
-                    <p>TriverseStore adalah proyek kelompok mata kuliah Web Programming — dibangun bertahap selama satu semester, dari halaman HTML statis, JavaScript, API, PHP prosedural, PHP OOP, arsitektur MVC, hingga Laravel + database.</p>
+                    <h2>Tentang TriverseStore</h2>
+                    <p>TriverseStore adalah marketplace akun dan item game dengan rekber admin: pembeli dan penjual bertemu di satu platform, bernegosiasi lewat chat, dan menyelesaikan transaksi dengan dana ditahan admin sampai serah terima terkonfirmasi. Layanan kami mencakup jual beli akun, top up game, dan pendampingan sengketa.</p>
                 </div>
             </div>
             <div class="hero-stats">
@@ -116,7 +116,7 @@
                     <div class="stat-note">dari nilai transaksi, transparan</div>
                 </div>
             </div>
-            <p class="closing-note">Punya pertanyaan soal listing atau rekber? Hubungi tim kami lewat halaman Akun setelah masuk, atau datang langsung saat jam praktikum.</p>
+            <p class="closing-note">Punya pertanyaan soal listing atau rekber? Hubungi tim kami lewat halaman Akun setelah masuk, kami membalas pada jam layanan setiap hari.</p>
         </div>
     </section>
 @endsection

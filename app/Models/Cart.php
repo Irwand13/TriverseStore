@@ -1,8 +1,8 @@
 <?php
 /* ============================================================
-   Model Cart — Week 7 · Sprint 06 (MVC)
+   Model Cart
    Keranjang belanja sebagai objek: menyimpan daftar Game dan
-   menghitung totalnya sendiri. Di Week 3–4 perilaku ini ditulis
+   menghitung totalnya sendiri. Sebelumnya perilaku ini ditulis
    prosedural di JavaScript; di sini dibungkus sebagai class.
    ============================================================ */
 

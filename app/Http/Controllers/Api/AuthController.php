@@ -8,7 +8,7 @@ use App\Services\JwtService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-// Login API Sprint 09 (PPT Task 01).
+// Login API .
 // POST /api/login {email, password} -> verifikasi user,
 // terbitkan JWT, kembalikan sebagai JSON:
 // {"access_token": "...", "token_type": "bearer", "user": {...}}.

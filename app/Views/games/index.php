@@ -1,5 +1,5 @@
 <?php
-/* View: Katalog — Week 7 (MVC)
+/* View: Katalog
    Menerima dari Controller: $games, $totalGames, $sellerCount,
    $kategoriAktif, $kataKunci, $kategoriList.
    View hanya MENAMPILKAN data; ia tidak mengambil data sendiri. */
@@ -109,7 +109,7 @@
                 <div class="section-head">
                     <div>
                         <h2>Tentang TriverseStore</h2>
-                        <p>TriverseStore adalah proyek marketplace akun game yang dibangun bertahap selama satu semester mata kuliah Web Programming — mulai dari halaman HTML statis, lalu JavaScript, API, PHP prosedural, PHP OOP, hingga arsitektur MVC.</p>
+                        <p>TriverseStore adalah marketplace akun dan item game dengan rekber admin, chat pembeli-penjual, dan top up game dalam satu platform.</p>
                     </div>
                 </div>
                 <div class="hero-stats">

@@ -136,8 +136,8 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>&copy; 2026 TriverseStore — Tugas Kelompok Web Programming.</span>
-                <span>Week 9 · Sprint 07 — Laravel + CRUD + Database</span>
+                <span>&copy; 2026 TriverseStore. Seluruh hak cipta dilindungi.</span>
+                <span>Marketplace akun &amp; item game dengan rekber admin</span>
             </div>
         </div>
     </footer>

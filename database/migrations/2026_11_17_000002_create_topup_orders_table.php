@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Order top up game. Statusnya demo saja: tidak ada payment
+// Order top up game. Status awal: tidak ada payment
 // gateway, order cukup dicatat lalu tampil di halaman Akun.
 return new class extends Migration
 {

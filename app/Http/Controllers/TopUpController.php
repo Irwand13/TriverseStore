@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\TopUpOrder;
 use Illuminate\Http\Request;
 
-// Top up game versi demo: order dicatat ke database, tidak ada
+// Top up game: order dicatat ke database, pembayaran
 // payment gateway. Kalau user login, order terikat ke akunnya
 // supaya tampil di halaman Akun.
 class TopUpController extends Controller
@@ -43,7 +43,7 @@ class TopUpController extends Controller
         ]);
 
         return redirect()->route('topup.show', $order->id)
-            ->with('sukses', 'Order top up #' . $order->id . ' dicatat (demo).');
+            ->with('sukses', 'Order top up #' . $order->id . ' diterima dan sedang diproses.');
     }
 
     // Ringkasan satu order. Order milik user lain tidak
