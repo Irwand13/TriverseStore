@@ -15,11 +15,11 @@
             @endif
         </div>
 
-        <div class="chat-thread" id="chat-thread">
+        <div class="chat-thread" id="chat-thread" data-url="{{ route('chat.messages', $conversation->id) }}">
             @forelse ($conversation->messages as $message)
                 <div data-message-id="{{ $message->id }}" class="chat-bubble {{ $message->sender_id === auth()->id() ? 'mine' : 'theirs' }}">
                     <p>{{ $message->body }}</p>
-                    <span>{{ $message->created_at->format('d M H:i') }}@if ($message->sender_id === auth()->id()) · {{ $message->read_at ? 'Dibaca' : 'Terkirim' }}@endif</span>
+                    <span>{{ $message->created_at->format('d M H:i') }}@if ($message->sender_id === auth()->id()) · <small @unless ($message->read_at) data-unread @endunless>{{ $message->read_at ? 'Dibaca' : 'Terkirim' }}</small>@endif</span>
                 </div>
             @empty
                 <div class="state-box" data-empty><p>Belum ada pesan. Sapa penjualnya, tanya kondisi akunnya.</p></div>
@@ -34,6 +34,7 @@
         </form>
         @error('body')<p class="form-error">{{ $message }}</p>@enderror
         <p class="form-error" id="send-feedback" role="status"></p>
+        <p class="form-error" id="sync-feedback" role="status"></p>
     </div>
     <script src="{{ asset('js/chat.js') }}" defer></script>
 @endsection

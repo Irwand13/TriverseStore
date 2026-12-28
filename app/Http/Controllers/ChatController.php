@@ -46,12 +46,11 @@ class ChatController extends Controller
     public function show(Request $request, int $id)
     {
         $conversation = $this->milikUser($request, $id);
-        $conversation->messages()
-            ->where('sender_id', '!=', $request->user()->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-
-        $conversation->load(['product', 'buyer', 'seller', 'messages.sender']);
+        $conversation->load(['product', 'buyer', 'seller']);
+        DB::transaction(function () use ($conversation, $request) {
+            $this->markConversationRead($conversation, $request->user()->id);
+            $conversation->load('messages');
+        }, 3);
 
         return view('chat.show', compact('conversation'));
     }
@@ -59,10 +58,21 @@ class ChatController extends Controller
     public function messages(Request $request, int $id)
     {
         $conversation = $this->milikUser($request, $id);
-        $messages = $conversation->messages()->get()
-            ->map(fn (Message $message) => $this->messageData($message, $request->user()->id));
+        $request->validate(['after_id' => ['sometimes', 'integer', 'min:0']]);
+        $user = $request->user();
+        $data = DB::transaction(function () use ($conversation, $request, $user) {
+            $this->markConversationRead($conversation, $user->id);
+            $messages = $conversation->messages()->where('id', '>', $request->integer('after_id'))->get();
 
-        return response()->json(['messages' => $messages])->header('Cache-Control', 'no-store');
+            return [
+                'messages' => $messages->map(fn (Message $message) => $this->messageData($message, $user->id)),
+                'read_through' => $conversation->messages()->where('sender_id', $user->id)
+                    ->whereNotNull('read_at')->max('id'),
+                'unread_notifications' => $user->unreadNotificationsCount(),
+            ];
+        }, 3);
+
+        return response()->json($data)->header('Cache-Control', 'no-store');
     }
 
     public function store(Request $request, int $id)
@@ -82,7 +92,7 @@ class ChatController extends Controller
 
             $recipientId = $user->id === $conversation->buyer_id ? $conversation->seller_id : $conversation->buyer_id;
             AppNotification::kirim($recipientId, 'chat', 'Pesan baru dari ' . $user->name,
-                mb_strimwidth($data['body'], 0, 90, '...'), route('chat.show', $conversation->id));
+                mb_strimwidth($data['body'], 0, 90, '...'), route('chat.show', $conversation->id, false));
 
             return $message;
         }, 3);
@@ -94,6 +104,19 @@ class ChatController extends Controller
         }
 
         return redirect()->route('chat.show', $conversation->id);
+    }
+
+    private function markConversationRead(Conversation $conversation, int $userId): void
+    {
+        $now = now();
+        $conversation->messages()->where('sender_id', '!=', $userId)->whereNull('read_at')
+            ->update(['read_at' => $now]);
+
+        // Notifikasi lama menyimpan URL absolut, yang baru menyimpan path.
+        $path = route('chat.show', $conversation->id, false);
+        AppNotification::where('user_id', $userId)->where('type', 'chat')->whereNull('read_at')
+            ->where(fn ($query) => $query->where('url', $path)->orWhere('url', 'like', 'http%'.$path))
+            ->update(['read_at' => $now]);
     }
 
     private function messageData(Message $message, int $userId): array

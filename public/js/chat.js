@@ -4,8 +4,13 @@
     const input = form.elements.body;
     const button = form.querySelector('button');
     const feedback = document.getElementById('send-feedback');
+    const syncFeedback = document.getElementById('sync-feedback');
+    // Hanya polling yang memajukan kursor agar balasan yang mendahului POST tetap terambil.
+    let afterId = Number(thread.lastElementChild?.dataset.messageId || 0);
+    let polling = false;
 
     function addMessage(message) {
+        if (thread.querySelector(`[data-message-id="${message.id}"]`)) return;
         thread.querySelector('[data-empty]')?.remove();
         const bubble = document.createElement('div');
         bubble.dataset.messageId = message.id;
@@ -14,9 +19,53 @@
         body.textContent = message.body;
         const time = document.createElement('span');
         time.textContent = message.time;
-        if (message.is_mine) time.textContent += message.is_read ? ' · Dibaca' : ' · Terkirim';
+        if (message.is_mine) {
+            const receipt = document.createElement('small');
+            receipt.textContent = message.is_read ? 'Dibaca' : 'Terkirim';
+            if (!message.is_read) receipt.dataset.unread = '';
+            time.append(' · ', receipt);
+        }
         bubble.append(body, time);
-        thread.append(bubble);
+        let next = null;
+        let previous = thread.lastElementChild;
+        while (previous && Number(previous.dataset.messageId) > message.id) {
+            next = previous;
+            previous = previous.previousElementSibling;
+        }
+        thread.insertBefore(bubble, next);
+    }
+
+    async function poll() {
+        if (polling || document.hidden) return;
+        polling = true;
+        try {
+            const url = new URL(thread.dataset.url);
+            url.searchParams.set('after_id', afterId);
+            const data = await fetchJson(url);
+            const nearBottom = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 32;
+            for (const message of data.messages) {
+                addMessage(message);
+                afterId = message.id;
+            }
+            if (nearBottom && data.messages.length) thread.scrollTop = thread.scrollHeight;
+            for (const receipt of thread.querySelectorAll('[data-unread]')) {
+                if (Number(receipt.closest('[data-message-id]').dataset.messageId) <= data.read_through) {
+                    receipt.textContent = 'Dibaca';
+                    delete receipt.dataset.unread;
+                }
+            }
+            for (const badge of document.querySelectorAll('[data-notification-count]')) {
+                badge.textContent = data.unread_notifications;
+                badge.hidden = data.unread_notifications === 0;
+            }
+            syncFeedback.textContent = '';
+        } catch (error) {
+            syncFeedback.textContent = error instanceof TypeError || error.name === 'AbortError'
+                ? 'Koneksi terputus. Chat akan diperbarui saat tersambung kembali.'
+                : error.message;
+        } finally {
+            polling = false;
+        }
     }
 
     async function fetchJson(url, options) {
@@ -67,4 +116,7 @@
         }
     });
     thread.scrollTop = thread.scrollHeight;
+    setInterval(poll, 3000);
+    document.addEventListener('visibilitychange', poll);
+    window.addEventListener('online', poll);
 })();

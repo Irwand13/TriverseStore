@@ -34,9 +34,7 @@
                         <span></span><span></span><span></span>
                         @auth
                             @php $belumDibaca = auth()->user()->unreadNotificationsCount(); @endphp
-                            @if ($belumDibaca > 0)
-                                <span class="notif-badge hamburger-badge">{{ $belumDibaca }}</span>
-                            @endif
+                            <span class="notif-badge hamburger-badge" data-notification-count @if (!$belumDibaca) hidden @endif>{{ $belumDibaca }}</span>
                         @endauth
                     </button>
 
@@ -49,9 +47,7 @@
                             <a href="{{ route('transactions.index') }}">Transaksi</a>
                             <a href="{{ route('chat.index') }}">Chat</a>
                             <a href="{{ route('notifications.index') }}">Notifikasi
-                                @if ($belumDibaca > 0)
-                                    <span class="notif-badge">{{ $belumDibaca }}</span>
-                                @endif
+                                <span class="notif-badge" data-notification-count @if (!$belumDibaca) hidden @endif>{{ $belumDibaca }}</span>
                             </a>
                             @if (auth()->user()->is_admin)
                                 <a href="{{ route('admin.dashboard') }}">Panel Admin</a>
