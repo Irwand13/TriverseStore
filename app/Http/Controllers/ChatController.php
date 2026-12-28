@@ -54,6 +54,27 @@ class ChatController extends Controller
         return view('chat.show', compact('conversation'));
     }
 
+    public function messages(Request $request, int $id)
+{
+    $conversation = $this->milikUser($request, $id);
+    $userId = $request->user()->id;
+
+    $messages = $conversation->messages()
+        ->get()
+        ->map(function ($message) use ($userId) {
+            return [
+                'id' => $message->id,
+                'body' => $message->body,
+                'is_mine' => $message->sender_id === $userId,
+                'time' => $message->created_at->format('d M H:i'),
+                'is_read' => $message->read_at !== null,
+            ];
+        });
+
+    return response()->json([
+        'messages' => $messages,
+    ])->header('Cache-Control', 'no-store');
+}
     public function store(Request $request, int $id)
     {
         $conversation = $this->milikUser($request, $id);
